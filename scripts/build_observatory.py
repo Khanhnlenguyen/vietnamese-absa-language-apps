@@ -46,14 +46,16 @@ STOP = set(
 # Trích dẫn không được chứa lời tục, cáo buộc phạm pháp, số điện thoại, liên kết hay quảng cáo rác.
 BLOCK = re.compile(
     r"lừa|đảo|lươn|lẹo|cướp|trộm|bịp|scam|đm|dm|vcl|vl|vãi|cc|cl|đéo|địt|lồn|cặc|buồi|ngu|chó|mẹ|óc|shit|fuck|đĩ|chết|cứt|rác|khốn|"
-    r"sủa|mé|xạo|l|điểu|chửi|tạo lao|tào|hơi dở|tao|mày|dell|đcm+|dcm+|cmm+|lòn|lìn|má|v|bào|ăn|chộp|giật|bố|phèn|card|mịa|xàm|dỏm|dởm|thằng|con mẹ|vay|com|http|zalo|trung quốc|tàu|sex|gái|hoàng sa|trường sa"
+    r"sủa|mé|xạo|l|điểu|chửi|tạo lao|tào|hơi dở|tao|mày|dell|đcm+|dcm+|cmm+|lòn|lìn|má|v|bào|ăn|chộp|giật|bố|phèn|card|mịa|xàm|dỏm|dởm|thằng|con mẹ|vay|com|http|zalo|trung quốc|tàu|sex|gái|hoàng sa|trường sa|"
+    r"qq|del|căc|shit\w*|đb|vch|vkl|đ|quần què|cái quần"
 )
+BLOCK_ANYWHERE = re.compile(rf"(?<!\w)(?:{BLOCK.pattern})(?!\w)")
 
 
 def quotable(raw: str, norm: str) -> bool:
     return (
         8 <= len(norm.split()) <= 34 and len(raw) <= 190 and not re.search(r"\d{6,}|@|\.vn|\.com", raw)
-        and not any(BLOCK.fullmatch(t) for t in norm.split()) and "trung quốc" not in norm
+        and not BLOCK_ANYWHERE.search(norm) and not BLOCK_ANYWHERE.search(raw.lower())
         and sum(map(str.isalpha, raw)) > 0.7 * len(raw.replace(" ", "")) and raw.upper() != raw and "~" not in raw
         and "\n" not in raw.strip()
     )

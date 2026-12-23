@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -58,3 +59,10 @@ def test_public_files_carry_no_user_identity(observatory):
     for app in observatory["quotes"].values():
         for rows in app.values():
             assert all(len(r) == 3 for r in rows)
+
+
+def test_quotes_are_clean(observatory):
+    blocked = re.compile(r"(?<!\w)(?:đm|vcl|vch|qq|đéo|căc|cặc|lồn|shit\w*|fuck\w*|del|tạo lao|quần què|lừa đảo|trung quốc)(?!\w)")
+    quotes = [r[0] for app in observatory["quotes"].values() for rows in app.values() for r in rows]
+    assert quotes
+    assert not [q for q in quotes if blocked.search(q.lower()) or re.search(r"\d{9,}|https?:|@", q)]
