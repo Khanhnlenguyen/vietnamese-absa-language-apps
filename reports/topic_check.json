@@ -1,0 +1,28 @@
+{
+ "mo_ta": "Đọc ngẫu nhiên 15 câu cho mỗi chủ đề (lấy từ dữ liệu cuối, không trùng câu đã dùng khi sửa luật) và kiểm tra câu có thật sự nói về chủ đề đó không. Người đọc: trợ lý AI, chưa có người thứ hai đối chiếu.",
+ "dung_tren_15": {
+  "ads": 14,
+  "price": 14,
+  "billing": 14,
+  "limit": 14,
+  "bug": 13,
+  "account": 11,
+  "speech": 15,
+  "update": 13,
+  "support": 11,
+  "notify": 13,
+  "content": 15
+ },
+ "tong": [
+  147,
+  165
+ ],
+ "bo_luat_dau_tien": [
+  157,
+  200
+ ],
+ "loi_che_trong_4_5_sao": [
+  68,
+  80
+ ]
+}

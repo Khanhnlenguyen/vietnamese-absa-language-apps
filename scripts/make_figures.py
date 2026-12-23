@@ -215,7 +215,7 @@ def biggest_event(obs):
     fig, ax = plt.subplots(figsize=(11, 3), layout="constrained")
     ax.plot(p, color=GOOD, lw=2)
     i = obs["months"].index("2022-08")
-    ax.annotate("Tháng 8/2022: 72%\nngười dùng đòi quay lại bản cũ", (i, p[i]), xytext=(12, -8), textcoords="offset points", va="top", fontweight="bold")
+    ax.annotate(f"Tháng 8/2022: {p[i]:.0%}\nngười dùng đòi quay lại bản cũ", (i, p[i]), xytext=(12, -8), textcoords="offset points", va="top", fontweight="bold")
     ax.set(xticks=range(0, len(n), 12), xticklabels=[m[:4] for m in obs["months"][::12]], ylim=(0, 0.8), yticks=[0, 0.2, 0.4, 0.6, 0.8])
     ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
     ax.grid(axis="y", color=LINE, lw=0.8)
@@ -240,12 +240,42 @@ def hidden_complaints(obs):
     save(fig, "hidden_complaints")
 
 
+def reliability(errors):
+    """Trái: tỷ lệ đúng theo loại câu. Phải: mức chắc chắn so với tỷ lệ đúng thật."""
+    fig, (left, right) = plt.subplots(1, 2, figsize=(12, 4.2), layout="constrained", gridspec_kw={"width_ratios": [1.35, 1]})
+    names = list(errors["slices"])[::-1]
+    for y, name in enumerate(names):
+        r = errors["slices"][name]
+        lo, hi = r["ci95"]
+        left.barh(y, r["acc3"], height=0.6, color=GOOD2 if "bỏ hết dấu" in name else GOOD)
+        left.plot([lo, hi], [y, y], color=INK, lw=1.4)
+        left.text(max(hi, r["acc3"]) + 0.012, y, f"{r['acc3']:.0%}", va="center", fontweight="bold")
+    left.set(xlim=(0, 1), xticks=[], yticks=range(len(names)), yticklabels=names, title="Tỷ lệ xếp đúng ba nhóm tệ, bình thường, tốt")
+    left.spines[["left", "bottom"]].set_visible(False)
+    left.tick_params(length=0)
+    b = np.array(errors["calibration"]["Student"]["bins"])
+    right.plot([0.2, 1], [0.2, 1], color=SOFT, lw=1, ls=(0, (2, 3)))
+    right.scatter(b[:, 0], b[:, 1], s=60 + 1100 * b[:, 2], color=GOOD, alpha=0.85, lw=0)
+    ticks = [0.2, 0.4, 0.6, 0.8, 1]
+    right.set(xlim=(0.18, 1.04), ylim=(0.18, 1.06), xticks=ticks, yticks=ticks, xlabel="Mô hình chắc bao nhiêu", ylabel="Đúng bao nhiêu",
+              title=f"Lệch trung bình {vn(errors['calibration']['Student']['ece'] * 100)} điểm phần trăm")
+    for axis in (right.xaxis, right.yaxis):
+        axis.set_major_formatter(lambda v, _: f"{v:.0%}")
+    right.grid(color=LINE, lw=0.8)
+    right.set_axisbelow(True)
+    right.spines[["left", "bottom"]].set_visible(False)
+    right.tick_params(length=0)
+    fig.suptitle("Câu nào dễ bị chấm sai, và mức chắc chắn có đáng tin không", x=0.01, ha="left", fontweight="bold", fontsize=13)
+    save(fig, "reliability")
+
+
 if __name__ == "__main__":
     df = load_labeled()
     _, _, test = split_by_text(df)
     audit = json.loads((REPORT_DIR / "audit.json").read_text(encoding="utf-8"))
     files = sorted((REPORT_DIR / "runs").glob("*.json"))
     runs = {r["name"]: r for r in (json.loads(f.read_text(encoding="utf-8")) for f in files)}
+    runs["Student"]["test"] = json.loads((REPORT_DIR / "web_model.json").read_text(encoding="utf-8"))  # bản đã nén trên web
     label_distribution(df)
     app_sentiment(df)
     leakage(audit)
@@ -253,6 +283,7 @@ if __name__ == "__main__":
     model_comparison(runs)
     confusion(runs, test)
     training_curves(runs)
+    reliability(json.loads((REPORT_DIR / "errors.json").read_text(encoding="utf-8")))
     observatory = REPORT_DIR / "observatory.json"
     if observatory.exists():
         obs = json.loads(observatory.read_text(encoding="utf-8"))

@@ -28,11 +28,14 @@ from absa.topics import TOPICS, find_topics  # noqa: E402
 
 MIN_MONTH = 40  # số bình luận tối thiểu để xét một tháng
 MIN_LOW = 20  # số đánh giá 1-2 sao tối thiểu để ghi nhận một đợt chê
-# Ngưỡng xác suất để coi một khía cạnh là bị chê. Ở mức 0,75, đọc tay 60 câu ngẫu nhiên trong nhóm
-# 4-5 sao thì 53 câu (88%) đúng là phàn nàn; ở mức 0,5 tỷ lệ này chỉ khoảng 60% với nhóm 5 sao.
+# Ngưỡng xác suất để coi một khía cạnh là bị chê. Ở mức 0,75, đọc 80 câu ngẫu nhiên trong nhóm 4-5 sao
+# thì 68 câu (85%) đúng là phàn nàn; ở mức 0,5 tỷ lệ này chỉ khoảng 60% với nhóm 5 sao.
 CONFIDENT = 0.75
 # Ghi chú viết tay sau khi đọc bình luận của từng đợt.
 NOTES = {
+    ("com.duolingo", "2022-04"): "Riêng ngày 11/4 có 252 đánh giá 1–2 sao. Nhiều người đùa theo trào lưu chú cú đe dọa ai bỏ học, một số nói thẳng là xem trên TikTok. Đây là một trào lưu mạng nhiều hơn là ứng dụng tệ đi.",
+    ("com.duolingo", "2022-11"): "Gần một phần tư đánh giá thấp nhắc tới phiên bản hoặc giao diện mới, hai tháng trước chỉ có 2%. Nhiều người cũng than quảng cáo nhiều hơn và không còn tim vô hạn.",
+    ("com.duolingo", "2025-10"): "Duolingo đổi trái tim thành năng lượng, trả lời đúng cũng bị trừ. 39% đánh giá thấp nhắc tới chuyện này, tháng trước chỉ có 10%.",
     ("com.quizlet.quizletandroid", "2022-08"): "Theo người dùng, bản cập nhật chuyển nhiều chế độ học quen thuộc sang trả phí. Rất nhiều người đòi quay lại bản cũ.",
     ("me.mycake", "2021-08"): "Cake ra gói trả phí Cake Plus. Học sinh, sinh viên phản ứng vì trước đó gần như học miễn phí hoàn toàn.",
     ("com.lingodeer", "2021-04"): "Phần lớn đánh giá thấp dồn vào một ngày, và một số người nhắc tới một video TikTok. Nhiều khả năng đây là một làn sóng dìm sao chứ không phải do ứng dụng thay đổi.",
@@ -47,7 +50,7 @@ STOP = set(
 BLOCK = re.compile(
     r"lừa|đảo|lươn|lẹo|cướp|trộm|bịp|scam|đm|dm|vcl|vl|vãi|cc|cl|đéo|địt|lồn|cặc|buồi|ngu|chó|mẹ|óc|shit|fuck|đĩ|chết|cứt|rác|khốn|"
     r"sủa|mé|xạo|l|điểu|chửi|tạo lao|tào|hơi dở|tao|mày|dell|đcm+|dcm+|cmm+|lòn|lìn|má|v|bào|ăn|chộp|giật|bố|phèn|card|mịa|xàm|dỏm|dởm|thằng|con mẹ|vay|com|http|zalo|trung quốc|tàu|sex|gái|hoàng sa|trường sa|"
-    r"qq|del|căc|shit\w*|đb|vch|vkl|đ|quần què|cái quần"
+    r"aqq|mọe|moe|cức|vaiz+|bán (?:số|sđt|thông tin)|qq|del|căc|shit\w*|đb|vch|vkl|đ|quần què|cái quần"
 )
 BLOCK_ANYWHERE = re.compile(rf"(?<!\w)(?:{BLOCK.pattern})(?!\w)")
 
@@ -56,7 +59,7 @@ def quotable(raw: str, norm: str) -> bool:
     return (
         8 <= len(norm.split()) <= 34 and len(raw) <= 190 and not re.search(r"\d{6,}|@|\.vn|\.com", raw)
         and not BLOCK_ANYWHERE.search(norm) and not BLOCK_ANYWHERE.search(raw.lower())
-        and sum(map(str.isalpha, raw)) > 0.7 * len(raw.replace(" ", "")) and raw.upper() != raw and "~" not in raw
+        and sum(map(str.isalpha, raw)) > 0.7 * len(raw.replace(" ", "")) and raw.upper() != raw and not re.search(r"~|\*\*|lô'n", raw)
         and "\n" not in raw.strip()
     )
 
@@ -107,7 +110,10 @@ def surprising(now: pd.DataFrame, before: pd.DataFrame, k=5) -> list:
 
 
 def find_events(d: pd.DataFrame) -> list:
-    """Tháng có tỷ lệ 1-2 sao cao bất thường so với sáu tháng trước (kiểm định hai tỷ lệ, z > 4)."""
+    """Tháng có tỷ lệ 1-2 sao cao bất thường so với sáu tháng trước (kiểm định hai tỷ lệ, z > 4).
+
+    Chỉ ghi nhận khi mức tăng từ 5 điểm phần trăm trở lên và gấp ít nhất 1,5 lần.
+    """
     events = []
     for app, g in d.groupby("app"):
         m = g.groupby("month")["low"].agg(["size", "sum"])
@@ -120,7 +126,7 @@ def find_events(d: pd.DataFrame) -> list:
                 continue
             p = (K + k) / (N + n)
             z = (k / n - K / N) / math.sqrt(p * (1 - p) * (1 / n + 1 / N) + 1e-12)
-            if z < 4 or k / n - K / N < 0.08 or (last is not None and i - last <= 3):
+            if z < 4 or k / n - K / N < 0.05 or k / n < 1.5 * K / N or (last is not None and i - last <= 3):
                 continue
             last = i
             month = m.index[i]

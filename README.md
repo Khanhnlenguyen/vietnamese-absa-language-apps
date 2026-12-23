@@ -2,7 +2,9 @@
 
 # Đài quan sát app học ngoại ngữ
 
-**AI đọc 282.000 bình luận tiếng Việt để trả lời: người học khen gì, chê gì, và từ khi nào**
+**AI đọc 623.000 bình luận tiếng Việt để trả lời: người học khen gì, chê gì, và từ khi nào**
+
+Tiếng Việt · [English](README.en.md)
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-ViSoBERT-EE4C2C?logo=pytorch&logoColor=white)
@@ -21,16 +23,17 @@ Số sao trên Google Play không cho biết người dùng đang nói về **b�
 
 | | |
 |---|---|
-| **Đài quan sát** | Xu hướng theo quý, chủ đề bị chê, các đợt người dùng nổi giận, so sánh hai app |
+| **Đài quan sát** | Xu hướng theo quý, chủ đề bị chê, các đợt người dùng nổi giận, so sánh hai app, tải số liệu CSV |
 | **Chấm điểm** | Gõ một câu hoặc mở tệp CSV, nhận điểm 1–5 cho từng khía cạnh và biết từ nào kéo điểm lên, xuống |
-| **Chạy tại chỗ** | Mô hình 0,9 MB chạy ngay trong trình duyệt, không cần máy chủ, không gửi bình luận đi đâu |
+| **Chạy tại chỗ** | Mô hình 0,9 MB chạy ngay trong trình duyệt, không cần máy chủ, không gửi bình luận đi đâu, mất mạng vẫn dùng được |
 
 Ví dụ mô hình chấm:
 
 | Bình luận | Bài học | Ứng dụng | Chi phí |
 |---|:-:|:-:|:-:|
-| *Bài học hay nhưng gói pro đắt quá* | 4 | – | 2 |
+| *Bài học hay nhưng gói pro đắt quá* | 4 | 3 | 2 |
 | *app lag, ko vào đc* | – | 1 | – |
+| *hoc rat vui, de hieu nhung quang cao nhieu qua* | 4 | 3 | 2 |
 
 <details>
 <summary><b>Ảnh trang chấm điểm</b></summary>
@@ -41,9 +44,9 @@ Ví dụ mô hình chấm:
 
 ## Phát hiện chính
 
-**1. Chuyện tiền bạc là lý do bị chê số một ở 13 trong 20 app.** Trong 35.375 lời chê, 17% nhắc tới việc phải trả tiền và 14% nhắc tới lỗi hoặc lag.
+**1. Phải trả tiền và lỗi là hai lý do bị chê nhiều nhất.** Trong 20 app, chuyện trả tiền đứng đầu ở 9 app, lỗi và lag đứng đầu ở 8 app.
 
-**2. Một bản cập nhật có thể làm mất lòng người dùng chỉ trong một tháng.** Tháng 8/2022, tỷ lệ 1–2 sao của Quizlet nhảy từ 4% lên 72%, kèm hàng loạt yêu cầu trả lại bản cũ.
+**2. Một bản cập nhật có thể làm mất lòng người dùng chỉ trong một tháng.** Tháng 8/2022, tỷ lệ 1–2 sao của Quizlet nhảy từ 4% lên 72%, kèm hàng loạt yêu cầu trả lại bản cũ. Tháng 10/2025, Duolingo đổi trái tim thành năng lượng, và 39% đánh giá thấp trong tháng nhắc tới chuyện này.
 
 ![Quizlet tháng 8/2022](reports/figures/event_quizlet.png)
 
@@ -51,7 +54,7 @@ Ví dụ mô hình chấm:
 
 ![Lời chê theo số sao](reports/figures/hidden_complaints.png)
 
-**4. Không phải đợt chê nào cũng do app tệ đi.** Tháng 4/2021, LingoDeer nhận 65 đánh giá 1–2 sao chỉ trong một ngày, một số người nhắc tới một video TikTok.
+**4. Không phải đợt chê nào cũng do app tệ đi.** Ngày 11/4/2022, Duolingo nhận 252 đánh giá 1–2 sao, trong đó nhiều người đùa theo trào lưu chú cú đe dọa ai bỏ học. LingoDeer cũng từng nhận 65 đánh giá thấp trong một ngày, một số người nhắc tới một video TikTok.
 
 <details>
 <summary><b>Toàn cảnh 20 app theo quý</b></summary>
@@ -66,7 +69,7 @@ Ví dụ mô hình chấm:
 
 | Mô hình | F1, 3 mức | Đúng 3 mức | Đúng 5 mức | Lệch tối đa 1 điểm |
 |---|:-:|:-:|:-:|:-:|
-| **Bản chưng cất (chạy trên web)** | **72,6** (71,1–74,0) | **81,2** | **64,4** (63,0–65,7) | **90,3** |
+| **Bản chưng cất (chạy trên web)** | **72,8** (71,4–74,2) | **80,9** | **64,2** (62,9–65,5) | **90,3** |
 | ViSoBERT | 71,8 (70,3–73,1) | 79,6 | 63,2 (61,8–64,5) | 89,9 |
 | Logistic Regression | 70,5 (69,1–71,8) | 79,1 | 61,6 (60,3–62,9) | 89,2 |
 | Bi-GRU | 69,4 (67,9–70,8) | 78,3 | 60,2 (59,0–61,5) | 88,1 |
@@ -77,11 +80,20 @@ Ví dụ mô hình chấm:
 
 <sub>"3 mức" gộp điểm thành tệ (1–2), bình thường (3) và tốt (4–5). Trong ngoặc là khoảng tin cậy 95%, bootstrap theo nội dung bình luận.</sub>
 
-**Mô hình nhỏ trên web đạt kết quả ngang ViSoBERT**, dù nhẹ hơn khoảng 400 lần. Nó học lại từ điểm mà ViSoBERT chấm cho 143.019 bình luận chưa có nhãn (chưng cất tri thức). Khoảng tin cậy của hai mô hình chồng lên nhau nên chưa thể nói bên nào tốt hơn hẳn.
+**Mô hình nhỏ trên web đạt kết quả ngang ViSoBERT**, dù nhẹ hơn khoảng 400 lần. Nó học lại từ điểm mà ViSoBERT chấm cho 341.975 bình luận chưa có nhãn (chưng cất tri thức). So trên cùng các câu, F1 chênh +1,1 điểm (khoảng tin cậy 95%: +0,0 đến +2,2), tức là gần như ngang nhau.
 
-**Kiểm chứng độc lập:** trên 129.060 bình luận mới, điểm của ViSoBERT phân biệt đánh giá 4–5 sao với 1–2 sao có AUC **0,944**, của mô hình web là **0,946**. Số sao không hề được dùng khi huấn luyện.
+**Kiểm chứng độc lập:** trên khoảng 325.000 bình luận mới, điểm của mô hình web phân biệt đánh giá 4–5 sao với 1–2 sao có AUC **0,938**, của ViSoBERT là **0,934**. Số sao không hề được dùng khi huấn luyện.
 
 ![So sánh các mô hình](reports/figures/model_comparison.png)
+
+### Mô hình sai ở đâu
+
+![Câu nào dễ bị chấm sai và mức chắc chắn](reports/figures/reliability.png)
+
+- **Khi sai thì thường sai ít.** 73% số lần sai chỉ lệch đúng một điểm. Chỉ 2,8% số điểm bị lật hẳn giữa tệ và tốt.
+- **Câu vừa khen vừa chê khó nhất.** Có "nhưng", "tuy" thì tỷ lệ đúng 3 mức giảm từ 82% xuống 70%.
+- **Gõ không dấu vẫn chấm được.** Trước khi học thêm câu bỏ dấu, độ chính xác 5 mức trên bản bỏ dấu của tập kiểm tra chỉ là 49,8%. Bây giờ là 63,6%, còn câu gốc là 64,3%.
+- **Mức chắc chắn đáng tin.** Mô hình nói chắc bao nhiêu thì đúng gần bấy nhiêu, lệch trung bình 1,7 điểm phần trăm.
 
 <details>
 <summary><b>Ma trận nhầm lẫn và quá trình huấn luyện</b></summary>
@@ -110,7 +122,7 @@ Nhãn trong dữ liệu không hoàn toàn nhất quán. Với những câu lặ
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="reports/figures/system-overview-dark.svg">
-  <img src="reports/figures/system-overview.svg" alt="Bình luận đã gán nhãn dạy ViSoBERT. ViSoBERT chấm 282 nghìn bình luận mới, kết quả dùng để dạy mô hình nhỏ chạy trên web và để tổng hợp thành đài quan sát" width="100%">
+  <img src="reports/figures/system-overview.svg" alt="Bình luận đã gán nhãn dạy ViSoBERT. ViSoBERT chấm 623.000 bình luận mới, kết quả dùng để dạy mô hình nhỏ chạy trên web và để tổng hợp thành đài quan sát" width="100%">
 </picture>
 
 Khi bạn gõ một bình luận trên web, nó đi qua các bước sau:
@@ -122,7 +134,8 @@ Khi bạn gõ một bình luận trên web, nó đi qua các bước sau:
 
 - **Chia tập theo nội dung.** Mọi bình luận giống nhau sau chuẩn hóa nằm chung một tập (70% huấn luyện, 10% validation, 20% kiểm tra, tính theo số nội dung).
 - **Giữ lại chữ "hay".** Bản đầu coi "hay" là stopword và xóa nó, trong khi đây là từ khen phổ biến nhất, có trong 5.618 bình luận.
-- **Phát hiện đợt chê bằng thống kê.** Mỗi tháng được so với sáu tháng trước bằng kiểm định hai tỷ lệ, chỉ ghi nhận khi z > 4 và có ít nhất 20 đánh giá thấp.
+- **Phát hiện đợt chê bằng thống kê.** Mỗi tháng được so với sáu tháng trước bằng kiểm định hai tỷ lệ, chỉ ghi nhận khi z > 4, tăng ít nhất 5 điểm phần trăm và gấp rưỡi.
+- **Chủ đề được đo, không chỉ đoán.** Đọc 165 cặp câu và chủ đề chọn ngẫu nhiên, 89% được xếp đúng. Bộ luật đầu tiên chỉ đúng khoảng 78%.
 - **Python và web cho cùng kết quả.** Kiểm thử tự động đối chiếu hai phía trên 60 câu.
 
 Chi tiết: [thẻ mô hình](reports/MODEL_CARD.md) và [thẻ dữ liệu](reports/DATA_CARD.md).
@@ -132,7 +145,7 @@ Chi tiết: [thẻ mô hình](reports/MODEL_CARD.md) và [thẻ dữ liệu](rep
 | Bộ | Số bình luận | Ứng dụng | Nhãn | Trong repo |
 |---|--:|:-:|---|---|
 | Đã gán nhãn | 30.000 | 5 | điểm ba khía cạnh | có |
-| Đài quan sát | 281.882 | 20 | số sao, điểm do mô hình chấm | chỉ số liệu tổng hợp |
+| Đài quan sát | 622.691 | 20 | số sao, điểm do mô hình chấm | chỉ số liệu tổng hợp |
 
 ![Phân bố nhãn](reports/figures/label_distribution.png)
 
@@ -182,12 +195,14 @@ python scripts/run_experiments.py                              # khoảng 5 phú
 python scripts/train_transformer.py --checkpoint visobert.pt   # nên có GPU
 
 # 2. Đài quan sát
-python scripts/crawl_reviews.py                                # khoảng 5 phút
-python scripts/score_reviews.py --weights visobert.pt.best     # khoảng 30 phút trên CPU
+python scripts/crawl_reviews.py                                # khoảng 30 phút
+python scripts/score_reviews.py --weights visobert.pt.best     # khoảng 45 phút trên CPU
 python scripts/build_observatory.py
 
 # 3. Mô hình web, số liệu và biểu đồ
 python scripts/distill.py
+python scripts/export_web.py --model-only                      # nén trọng số cho web
+python scripts/analyze_errors.py
 python scripts/export_web.py
 python scripts/make_figures.py
 pytest                                                         # cần thêm Node.js để đối chiếu với web
@@ -212,10 +227,11 @@ pytest                                                         # cần thêm Nod
 ## Hạn chế
 
 - **Nhãn nhiễu.** Nhãn do nhóm gán, có hỗ trợ của LLM và chỉ kiểm tra theo mẫu. Muốn tăng độ chính xác, nên gán nhãn lại trước khi đổi mô hình.
-- **Mô hình nhầm với câu đùa và lời khen nói ngược.** Đọc 60 câu bị đánh dấu là chê trong nhóm 4–5 sao thì 53 câu đúng là phàn nàn.
+- **Mô hình nhầm với câu đùa và lời khen nói ngược.** Đọc 80 câu bị đánh dấu là chê trong nhóm 4–5 sao thì 68 câu đúng là phàn nàn.
 - **Người viết bình luận không đại diện cho mọi người dùng**, và Google Play có thể đã gỡ bớt bình luận cũ.
-- **Duolingo chỉ có khoảng 13 tháng gần nhất**, vì số bình luận quá lớn.
-- **Chủ đề bắt bằng từ khóa** nên có câu bị bỏ sót hoặc xếp nhầm.
+- **Duolingo chiếm 64% số bình luận**, nên các con số gộp nghiêng về app này. So sánh giữa các app luôn dùng tỷ lệ trong từng app.
+- **Chủ đề bắt bằng từ khóa** nên có câu bị bỏ sót hoặc xếp nhầm. 55% lời chê không thuộc chủ đề nào, gồm câu chê chung như "tệ quá" và những chuyện luật chưa bắt được, ví dụ xếp hạng hay môn cờ vua.
+- **Phần đọc kiểm tra do trợ lý AI thực hiện**, chưa có người thứ hai đối chiếu.
 
 ## Nhóm thực hiện
 

@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const { $, el, svg, num, pct, hint, place, hide } = UI;
+  const { $, el, svg, num, pct, hint, place, hide, saveCSV } = UI;
   const O = globalThis.OBSERVATORY, M = O.months, APPS = O.apps, IDS = Object.keys(APPS);
   const TOPICS = Object.keys(O.topics), T = O.topics;
   const ASPECT = { Lesson_Quality: "Bài học", App_Performance: "Ứng dụng", Cost: "Chi phí" };
@@ -78,7 +78,7 @@
     const step = top > 0.5 ? 0.2 : top > 0.25 ? 0.1 : 0.05, max = Math.ceil((top * 1.05) / step) * step;
     const x = (i) => L + (len === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (len - 1)), y = (p) => TOP + (1 - p / max) * (H - TOP - B);
     const name = monthly ? monthName : quarterName;
-    const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", height: H, role: "img", "aria-label": `Tỷ lệ 1–2 sao theo ${monthly ? "tháng" : "quý"} của ${ids.map((id) => APPS[id].name).join(" và ")}` });
+    const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", height: H, role: "img", tabindex: 0, "aria-label": `Dùng phím mũi tên để đọc từng mốc. Tỷ lệ 1–2 sao theo ${monthly ? "tháng" : "quý"} của ${ids.map((id) => APPS[id].name).join(" và ")}` });
     for (let v = 0; v <= max + 1e-9; v += step)
       g.append(svg("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: "grid" }), svg("text", { x: L - 8, y: y(v) + 4, class: "tick", "text-anchor": "end" }, pct(v, 0)));
     const labels = data[0].map((d, i) => [d.t, i]).filter(([t]) => (len <= 16 && monthly ? true : monthly ? t.endsWith("-01") : t.endsWith("Q1")));
@@ -98,13 +98,26 @@
     });
     const cross = svg("line", { y1: TOP, y2: H - B, class: "cross", visibility: "hidden" });
     const pad = svg("rect", { x: L - 10, y: 0, width: W - L - R + 20, height: H, fill: "transparent" });
-    const move = (e) => {
-      const box = g.getBoundingClientRect(), px = ((e.clientX - box.left) * W) / box.width;
-      const i = Math.max(0, Math.min(len - 1, Math.round(((px - L) / (W - L - R)) * (len - 1))));
+    let at = len - 1;
+    const show = (i, cx, cy) => {
+      at = i;
       cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
       const cap = name(data[0][i].t);
-      place(cap[0].toUpperCase() + cap.slice(1) + ". " + data.map((s, k) => `${APPS[ids[k]].name}: ${s[i].p === null ? "quá ít bình luận" : `${pct(s[i].p, 0)} của ${num(s[i].n, 0)}`}`).join(". "), e.clientX, e.clientY);
+      place(cap[0].toUpperCase() + cap.slice(1) + ". " + data.map((s, k) => `${APPS[ids[k]].name}: ${s[i].p === null ? "quá ít bình luận" : `${pct(s[i].p, 0)} của ${num(s[i].n, 0)}`}`).join(". "), cx, cy);
     };
+    const move = (e) => {
+      const box = g.getBoundingClientRect(), px = ((e.clientX - box.left) * W) / box.width;
+      show(Math.max(0, Math.min(len - 1, Math.round(((px - L) / (W - L - R)) * (len - 1)))), e.clientX, e.clientY);
+    };
+    /* Bàn phím: mũi tên trái, phải để đi qua từng mốc. */
+    g.addEventListener("keydown", (e) => {
+      const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: len - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const i = Math.max(0, Math.min(len - 1, to)), box = g.getBoundingClientRect();
+      show(i, box.left + (x(i) * box.width) / W, box.top + TOP + 40);
+    });
+    g.addEventListener("blur", () => { cross.setAttribute("visibility", "hidden"); hide(); });
     pad.addEventListener("pointermove", move);
     pad.addEventListener("pointerdown", move);
     pad.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hide(); });
@@ -120,7 +133,7 @@
     const max = Math.max(...rows.map((r) => r[1]), ...TOPICS.map((t) => MEAN[t]));
     $("topics").replaceChildren(...rows.map(([t, p]) => {
       const track = el("span", { class: "area" }, el("i", { style: `width:${(p / max) * 100}%` }), el("u", { style: `left:${(MEAN[t] / max) * 100}%` }));
-      return hint(el("button", { type: "button", class: "topic", "aria-pressed": String(t === topic), onclick: () => { topic = t; drawTopics(); } }, el("span", {}, T[t]), track, el("b", {}, pct(p, 0))),
+      return hint(el("button", { type: "button", class: "topic", "aria-pressed": String(t === topic), onclick: () => { topic = t; drawTopics(); remember(); } }, el("span", {}, T[t]), track, el("b", {}, pct(p, 0))),
         `${T[t]}: ${pct(p)} lời chê về ${APPS[current].name}, trung bình 20 app là ${pct(MEAN[t])}`);
     }));
     $("quote-title").textContent = `Người dùng nói gì về “${T[topic].toLowerCase()}”`;
@@ -149,11 +162,29 @@
     $("app-line").textContent = `${num(a.n, 0)} bình luận từ ${monthName(M[on[0]])} đến ${monthName(M[on.at(-1)])}. ${pct(lowShare(current))} cho 1–2 sao. Điểm trên cửa hàng hiện là ${num(a.store)}.`;
     document.querySelectorAll("#book tr[data-app]").forEach((r) => r.classList.toggle("chosen", r.dataset.app === current));
     drawLine(); drawTopics(); drawAspects();
-    try { history.replaceState(null, "", `#app=${current}${versus ? `&vs=${versus}` : ""}`); } catch (_) { /* trang mở trong khung không cho đổi địa chỉ */ }
+    remember();
   }
 
+  const address = () => `#app=${current}${versus ? `&vs=${versus}` : ""}${topic ? `&topic=${topic}` : ""}`;
+  function remember() {
+    $("shared").textContent = "";
+    try { history.replaceState(null, "", address()); } catch (_) { /* trang mở trong khung không cho đổi địa chỉ */ }
+  }
+  $("share").addEventListener("click", async () => {
+    const link = location.href.split("#")[0] + address();
+    try { await navigator.clipboard.writeText(link); $("shared").textContent = "Đã chép liên kết tới đúng app và chủ đề này."; }
+    catch (_) { $("shared").textContent = link; }
+  });
+  $("csv").addEventListener("click", () => {
+    const rows = [current, versus].filter(Boolean).flatMap((id) => {
+      const a = APPS[id];
+      return M.map((m, i) => a.month[i] && [`"${a.name}"`, m, a.month[i], a.low[i], (a.low[i] / a.month[i]).toFixed(4), a.bad[i], ...TOPICS.map((t) => a.topics[t][i])].join(",")).filter(Boolean);
+    });
+    saveCSV(`dai_quan_sat_${current.split(".").at(-1)}.csv`, [["ung_dung", "thang", "so_binh_luan", "so_1_2_sao", "ty_le_1_2_sao", "so_loi_che", ...TOPICS.map((t) => "chu_de_" + t)].join(","), ...rows]);
+  });
+
   /* ---- các đợt chê ---- */
-  const TERM = { ads: "quảng cáo", price: "phải trả tiền", billing: "trừ tiền, hoàn tiền", limit: "giới hạn lượt học", bug: "lỗi và lag", account: "tài khoản", speech: "nhận giọng nói", update: "bản cập nhật", support: "chăm sóc khách hàng", content: "nội dung bài học" };
+  const TERM = { ads: "quảng cáo", price: "phải trả tiền", billing: "trừ tiền, hoàn tiền", limit: "giới hạn lượt học", bug: "lỗi và lag", account: "tài khoản", speech: "nhận giọng nói", update: "bản cập nhật", support: "chăm sóc khách hàng", notify: "nhắc học quá nhiều", content: "nội dung và chấm sai" };
   $("events").replaceChildren(...O.events.map((e) => {
     const day = e.peak[1] / e.low > 0.5 ? ` ${num(e.peak[1], 0)} trong ${num(e.low, 0)} đánh giá thấp đến trong riêng ngày ${e.peak[0].split("-").reverse().join("/")}.` : "";
     const note = e.note || `Người dùng nói nhiều nhất về ${e.topics.slice(0, 2).map(([t]) => TERM[t]).join(" và ")}.`;
@@ -167,13 +198,13 @@
 
   /* ---- ma trận chủ đề ---- */
   (function matrix() {
-    const paid = IDS.filter((id) => TOPICS.every((t) => topicShare(id, "price") >= topicShare(id, t))).length;
-    $("lead").textContent = `Chuyện phải trả tiền là lý do bị chê số một ở ${paid} trong 20 app. `;
+    const top = (k) => IDS.filter((id) => TOPICS.every((t) => topicShare(id, k) >= topicShare(id, t))).length;
+    $("lead").textContent = `Chuyện phải trả tiền đứng đầu ở ${top("price")} app, lỗi và lag đứng đầu ở ${top("bug")} app. `;
     const cols = [...TOPICS].sort((a, b) => MEAN[b] - MEAN[a]);
     $("matrix").replaceChildren(
       el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Ứng dụng"), ...cols.map((t) => el("th", { scope: "col" }, T[t])))),
       el("tbody", {}, ...ordered.map((id) => el("tr", {}, el("th", { scope: "row" }, el("button", { type: "button", class: "link", onclick: () => choose(id, true) }, APPS[id].name)),
-        ...cols.map((t) => { const p = topicShare(id, t); return hint(el("td", { class: p > 0.33 ? "deep" : "", style: `background:${shade(p, 0.45)}`, onclick: () => { choose(id, true); topic = t; drawTopics(); } }, p >= 0.005 ? pct(p, 0) : ""), `${APPS[id].name}, ${T[t].toLowerCase()}: ${pct(p)} lời chê`); })))));
+        ...cols.map((t) => { const p = topicShare(id, t); return hint(el("td", { style: `background:${shade(Math.min(p, 0.45), 0.75)}`, onclick: () => { choose(id, true); topic = t; drawTopics(); } }, p >= 0.005 ? pct(p, 0) : ""), `${APPS[id].name}, ${T[t].toLowerCase()}: ${pct(p)} lời chê`); })))));
   })();
 
   /* ---- số sao và lời chê ---- */
@@ -189,6 +220,7 @@
   const want = new URLSearchParams(location.hash.slice(1));
   if (APPS[want.get("app")]) current = want.get("app");
   if (APPS[want.get("vs")] && want.get("vs") !== current) versus = want.get("vs");
+  if (O.topics[want.get("topic")]) topic = want.get("topic");
   draw();
   let wait;
   addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(drawLine, 120); });

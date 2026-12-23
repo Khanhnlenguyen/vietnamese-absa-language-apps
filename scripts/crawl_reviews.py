@@ -1,6 +1,6 @@
 """Thu thập bình luận tiếng Việt trên Google Play cho đài quan sát.
 
-python scripts/crawl_reviews.py --limit 60000
+python scripts/crawl_reviews.py --limit 500000
 
 Chỉ giữ nội dung, số sao, ngày, phiên bản và lượt hữu ích. Tên, ảnh và mã người dùng bị bỏ ngay
 khi nhận về, không ghi ra đĩa.
@@ -52,7 +52,7 @@ def crawl(app_id: str, limit: int) -> pd.DataFrame:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--limit", type=int, default=60000, help="Số bình luận tối đa cho mỗi app")
+    p.add_argument("--limit", type=int, default=500000, help="Số bình luận tối đa cho mỗi app")
     args = p.parse_args()
     RAW_DIR.mkdir(parents=True, exist_ok=True)
 

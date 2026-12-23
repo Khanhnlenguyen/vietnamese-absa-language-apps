@@ -48,5 +48,14 @@
     box.replaceChildren(...btns);
     onpick(items[start][0]);
   }
-  root.UI = { $, el, svg, num, pct, hint, place, hide, segment };
+  /* Tải một chuỗi CSV về máy, có BOM để Excel đọc đúng tiếng Việt. */
+  function saveCSV(name, lines) {
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv" }));
+    el("a", { href: url, download: name }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  /* Lưu sẵn trang để dùng được khi mất mạng. */
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  root.UI = { $, el, svg, num, pct, hint, place, hide, segment, saveCSV };
 })(globalThis);

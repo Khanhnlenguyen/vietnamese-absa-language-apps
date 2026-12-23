@@ -5,7 +5,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chấm điểm bình luận app học ngoại ngữ</title>
 <meta name="description" content="Phân tích cảm xúc theo khía cạnh cho đánh giá ứng dụng học ngoại ngữ bằng tiếng Việt. Mô hình chạy ngay trong trình duyệt.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%235b3fb5'/%3E%3Cpath d='M8 17l6 6L25 9' fill='none' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#16231f" media="(prefers-color-scheme:dark)">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Chấm điểm bình luận về app học ngoại ngữ">
+<meta property="og:description" content="Gõ một bình luận tiếng Việt, nhận điểm riêng cho bài học, ứng dụng và chi phí. Mô hình chạy ngay trong trình duyệt.">
+<meta property="og:url" content="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/">
+<meta property="og:image" content="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/icons/og-cham-diem.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Một bình luận tiếng Việt được chấm bài học 5 điểm, chi phí 2 điểm">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -28,7 +44,7 @@
       <textarea id="text" maxlength="1000" spellcheck="false"></textarea>
       <div class="samples" id="samples" aria-label="Câu mẫu"></div>
       <div class="stack" style="gap:6px">
-        <h3 id="marked-title">Từ ảnh hưởng đến điểm</h3>
+        <h2 class="h3" id="marked-title">Từ ảnh hưởng đến điểm</h2>
         <div class="marked" id="marked" aria-live="polite"></div>
         <div class="legend"><span><i style="background:var(--good)"></i>kéo điểm lên</span><span><i style="background:var(--bad)"></i>kéo điểm xuống</span></div>
       </div>
@@ -38,14 +54,14 @@
 
   <div class="invite">
     <h2>Người Việt chê app học ngoại ngữ vì điều gì?</h2>
-    <p>Mô hình đã đọc 282 nghìn bình luận về 20 ứng dụng từ 2019 đến nay. Xem app nào bị chê nhiều, vì sao, và những đợt người dùng nổi giận.</p>
+    <p>Mô hình đã đọc 623 nghìn bình luận về 20 ứng dụng từ 2019 đến nay. Xem app nào bị chê nhiều, vì sao, và những đợt người dùng nổi giận.</p>
     <a class="btn main" href="dai-quan-sat.html">Mở đài quan sát</a>
   </div>
 
   <section id="lo">
     <div class="head">
       <h2>Chấm nhiều câu một lúc</h2>
-      <p class="soft">Mỗi dòng một bình luận, hoặc mở tệp CSV, TXT. Dữ liệu được xử lý trên máy của bạn và không gửi đi đâu.</p>
+      <p class="soft">Mỗi dòng một bình luận, hoặc mở tệp CSV, TXT. Dữ liệu được xử lý trên máy của bạn và không gửi đi đâu. Đã mở trang một lần thì mất mạng vẫn dùng được.</p>
     </div>
     <div class="stack">
       <label for="many">Danh sách bình luận</label>
@@ -92,8 +108,21 @@
         <div class="tools"><h3 style="margin-right:auto">So sánh các mô hình</h3><div class="seg" id="metrics" role="group" aria-label="Chọn chỉ số"></div></div>
         <div class="plot" id="models"></div>
         <p class="small soft" id="metric-note"></p>
-        <p>Mô hình trên web là một <strong>mạng nhỏ học lại từ ViSoBERT</strong>. ViSoBERT chấm 143 nghìn bình luận chưa có nhãn, mạng nhỏ học theo những điểm đó cùng với nhãn đã gán. Kết quả ngang mô hình lớn, trong khi chỉ nặng 0,9 MB thay vì gần 400 MB.</p>
+        <p>Mô hình trên web là một <strong>mạng nhỏ học lại từ ViSoBERT</strong>. ViSoBERT chấm 342 nghìn bình luận chưa có nhãn, mạng nhỏ học theo những điểm đó cùng với nhãn đã gán, kể cả khi câu bị bỏ hết dấu. Kết quả ngang mô hình lớn, trong khi chỉ nặng 0,9 MB thay vì gần 400 MB.</p>
         <details><summary>Xem bảng số liệu</summary><div class="scroll" id="model-table"></div></details>
+      </div>
+      <div class="two">
+        <div class="stack">
+          <h3>Câu nào dễ bị chấm sai</h3>
+          <p class="small soft">Tỷ lệ xếp đúng vào ba nhóm tệ, bình thường, tốt. Khi sai, <span id="near"></span> trường hợp chỉ lệch đúng một điểm, và chỉ <span id="flip"></span> số điểm bị lật hẳn giữa tệ và tốt.</p>
+          <div class="plot" id="slices"></div>
+        </div>
+        <div class="stack">
+          <h3>Mức chắc chắn có đáng tin không</h3>
+          <p class="small soft">Chấm nằm trên đường chéo nghĩa là mô hình chắc bao nhiêu phần trăm thì đúng bấy nhiêu phần trăm. Chấm càng to thì càng nhiều câu.</p>
+          <div id="calibration"></div>
+          <p class="small soft">Độ lệch trung bình là <span id="ece"></span>, thấp hơn ViSoBERT (<span id="ece-big"></span>).</p>
+        </div>
       </div>
       <div class="two">
         <div class="stack">
@@ -117,11 +146,11 @@
     <p class="soft">Đồ án học tập. Kết quả phản ánh bình luận đã thu thập, không phải đánh giá chính thức về các ứng dụng. <a data-repo href="#">Xem mã nguồn trên GitHub</a></p>
   </footer>
 </div>
-<div id="tip" role="presentation"></div>
-<script src="ui.js"></script>
-<script src="model.js"></script>
-<script src="weights.js"></script>
-<script src="stats.js"></script>
-<script src="app.js"></script>
+<div id="tip" role="status"></div>
+<script defer src="ui.js"></script>
+<script defer src="model.js"></script>
+<script defer src="weights.js"></script>
+<script defer src="stats.js"></script>
+<script defer src="app.js"></script>
 </body>
 </html>

@@ -2,7 +2,9 @@
 
 Tạo ra:
   docs/weights.js   trọng số int8 của mô hình học trò (từ scripts/distill.py)
-  docs/stats.js     số liệu cho phần thống kê và so sánh mô hình
+  docs/stats.js     số liệu cho phần thống kê và so sánh mô hình (cần reports/errors.json từ analyze_errors.py)
+
+Thêm --model-only để chỉ nén trọng số.
 """
 
 import base64
@@ -116,6 +118,8 @@ def main():
         export_model()
     else:
         print("Không có data/raw/student.npz, giữ nguyên docs/weights.js")
+    if "--model-only" in sys.argv:
+        return
     web_eval, test, proba = check_model(df)
     counts = {
         app: {a: np.bincount(d[a], minlength=N_CLASSES).tolist() for a in ASPECTS}
@@ -128,11 +132,14 @@ def main():
             "overall": r["test"]["overall"], "aspects": r["test"]["aspects"], "ci95": r["test"]["ci95"],
             "seconds": r.get("seconds"), "params": r.get("params"),
         }
+    # Trang web chạy bản đã nén int8, nên bảng so sánh dùng số đo của chính bản đó.
+    runs["Student"].update({k: web_eval[k] for k in ("overall", "aspects", "ci95")})
     stats = {
         "apps": APP_NAMES, "aspectVi": ASPECT_VI, "counts": counts, "total": len(df),
         "terms": {a: terms(df, a) for a in ASPECTS},
         "audit": json.loads((REPORT_DIR / "audit.json").read_text(encoding="utf-8")),
         "runs": runs, "web": web_eval, "nTest": len(test), "nTexts": test["norm"].nunique(),
+        "errors": json.loads((REPORT_DIR / "errors.json").read_text(encoding="utf-8")),
     }
     (WEB_DIR / "stats.js").write_text(
         "globalThis.ABSA_STATS=" + json.dumps(stats, ensure_ascii=False, separators=(",", ":"), default=float) + ";\n",

@@ -52,6 +52,12 @@ def normalize(text: object) -> str:
     return " ".join(tokenize(text))
 
 
+def strip_accents(text: object) -> str:
+    """Bỏ dấu như khi người dùng gõ nhanh trên điện thoại: "đắt quá" thành "dat qua"."""
+    s = unicodedata.normalize("NFD", str(text).replace("đ", "d").replace("Đ", "D"))
+    return unicodedata.normalize("NFC", "".join(c for c in s if unicodedata.category(c) != "Mn"))
+
+
 def features(text: object) -> list[str]:
     """Đặc trưng n-gram: từ (1-3) có tiền tố ``w:`` và ký tự (2-4) có tiền tố ``c:``."""
     return features_from_tokens(tokenize(text))

@@ -4,8 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Đài quan sát app học ngoại ngữ</title>
-<meta name="description" content="Người Việt chê app học ngoại ngữ vì điều gì? Mô hình đọc 282 nghìn bình luận Google Play về 20 ứng dụng từ 2019 đến 2026.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%235b3fb5'/%3E%3Cpath d='M8 17l6 6L25 9' fill='none' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<meta name="description" content="Người Việt chê app học ngoại ngữ vì điều gì? Mô hình đọc 623 nghìn bình luận Google Play về 20 ứng dụng từ 2019 đến 2026.">
+<link rel="canonical" href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#16231f" media="(prefers-color-scheme:dark)">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Người Việt chê app học ngoại ngữ vì điều gì?">
+<meta property="og:description" content="Mô hình đọc 623 nghìn bình luận Google Play về 20 ứng dụng từ 2019 đến 2026.">
+<meta property="og:url" content="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html">
+<meta property="og:image" content="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/icons/og-dai-quan-sat.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sổ điểm 20 ứng dụng học ngoại ngữ theo quý, ô càng đỏ thì càng nhiều người cho 1 đến 2 sao">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -29,7 +45,7 @@
       <span><b class="pin"></b> có đợt chê bất thường</span>
       <span>Ô trống: dưới 20 bình luận</span>
     </div>
-    <p class="small soft">Bấm vào tên hoặc một ô để xem chi tiết app đó. Riêng Duolingo có quá nhiều bình luận nên chỉ lấy 60.000 câu gần nhất, khoảng 13 tháng.</p>
+    <p class="small soft">Bấm vào tên hoặc một ô để xem chi tiết app đó. Duolingo chiếm gần hai phần ba số bình luận, nên mọi so sánh giữa các app đều dùng tỷ lệ trong từng app.</p>
   </div>
 
   <section id="app">
@@ -39,6 +55,9 @@
       <div class="tools">
         <label for="pick">Ứng dụng</label><select id="pick"></select>
         <label for="versus">So với</label><select id="versus"></select>
+        <button class="btn" type="button" id="share">Chép liên kết</button>
+        <button class="btn" type="button" id="csv">Tải số liệu CSV</button>
+        <span id="shared" class="small soft" role="status"></span>
       </div>
     </div>
     <div class="stack" style="gap:44px">
@@ -70,7 +89,7 @@
   <section id="dot-che">
     <div class="head">
       <h2>Những đợt người dùng nổi giận</h2>
-      <p class="soft">Các tháng có tỷ lệ 1–2 sao tăng vọt so với sáu tháng trước đó, được phát hiện tự động bằng kiểm định thống kê.</p>
+      <p class="soft">Các tháng có tỷ lệ 1–2 sao tăng vọt so với sáu tháng trước đó, được phát hiện tự động bằng kiểm định thống kê. Có đợt đến từ một bản cập nhật, có đợt chỉ là trào lưu trên mạng.</p>
     </div>
     <div id="events"></div>
   </section>
@@ -93,7 +112,7 @@
       <div class="stack">
         <h3>Vì sao tin được mô hình ở đây</h3>
         <p>Số sao do chính người viết chọn và không hề được dùng khi huấn luyện, nên đây là phép thử độc lập. Lấy ngẫu nhiên một đánh giá 4–5 sao và một đánh giá 1–2 sao, mô hình xếp đúng thứ tự <span id="auc"></span> số lần, tính trên <span id="nval"></span> bình luận mới.</p>
-        <p>Mô hình vẫn nhầm với câu đùa và lời khen nói ngược. Đọc thử 60 câu bị đánh dấu là chê trong nhóm 4–5 sao thì 53 câu đúng là phàn nàn.</p>
+        <p>Mô hình vẫn nhầm với câu đùa và lời khen nói ngược. Đọc thử 80 câu bị đánh dấu là chê trong nhóm 4–5 sao thì 68 câu đúng là phàn nàn.</p>
       </div>
     </div>
   </section>
@@ -103,7 +122,7 @@
     <ul class="notes">
       <li>Người viết bình luận không đại diện cho mọi người dùng. Người rất hài lòng và người rất bực thường viết nhiều hơn.</li>
       <li>Google Play có thể đã gỡ bớt bình luận cũ. Các năm đầu vì vậy có thể thiếu.</li>
-      <li>Chủ đề được nhận diện bằng từ khóa, nên có câu bị bỏ sót hoặc xếp nhầm. Danh sách từ khóa nằm trong mã nguồn để ai cũng kiểm tra được.</li>
+      <li>Chủ đề được nhận diện bằng từ khóa, nên có câu bị bỏ sót hoặc xếp nhầm. Kiểm tra ngẫu nhiên 165 câu thì 147 câu được xếp đúng. Phần đọc này do trợ lý AI làm, danh sách từ khóa nằm trong mã nguồn để ai cũng kiểm tra lại được.</li>
       <li>Một đợt chê tăng vọt chưa chắc do app tệ đi. Có đợt đến từ lời kêu gọi trên mạng xã hội.</li>
     </ul>
   </section>
@@ -114,9 +133,9 @@
     <p class="soft">Đồ án học tập, thu thập ngày <span id="crawled"></span>. Không liên kết với các ứng dụng được nhắc tới. <a data-repo href="#">Xem mã nguồn trên GitHub</a></p>
   </footer>
 </div>
-<div id="tip" role="presentation"></div>
-<script src="ui.js"></script>
-<script src="observatory.js"></script>
-<script src="dai-quan-sat.js"></script>
+<div id="tip" role="status"></div>
+<script defer src="ui.js"></script>
+<script defer src="observatory.js"></script>
+<script defer src="dai-quan-sat.js"></script>
 </body>
 </html>

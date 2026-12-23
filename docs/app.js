@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const { $, el, num, pct, hint, segment } = UI;
+  const { $, el, svg, num, pct, hint, segment, saveCSV } = UI;
   const S = globalThis.ABSA_STATS, model = ABSA.load(globalThis.ABSA_WEIGHTS);
   const ASPECTS = ["Lesson_Quality", "App_Performance", "Cost"];
   const VI = S.aspectVi;
@@ -144,9 +144,7 @@
   $("save").addEventListener("click", () => {
     const q = (s) => `"${String(s).replace(/^([=+\-@\t])/, "'$1").replace(/"/g, '""')}"`;
     const lines = [["Binh_luan", ...ASPECTS].join(","), ...last.map((r) => [q(r.text), ...r.res.map((a) => (a.mentioned ? a.score : -1))].join(","))];
-    const url = URL.createObjectURL(new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv" }));
-    el("a", { href: url, download: "ket_qua_cham_diem.csv" }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveCSV("ket_qua_cham_diem.csv", lines);
   });
 
   /* ---- dữ liệu ---- */
@@ -198,6 +196,25 @@
     el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Mô hình"), ...["F1 3 mức", "Đúng 3 mức", "Đúng 5 mức", "F1 5 mức", "Lệch tối đa 1 điểm", "Sai lệch TB"].map((h) => el("th", { class: "n" }, h)))),
       el("tbody", {}, ...byF1.map(([n, { overall: o }]) => el("tr", {}, el("td", {}, NAMES[n] || n), ...[pct(o.macro_f1_3), pct(o.acc3), pct(o.acc5), pct(o.macro_f1_5), pct(o.within_1), num(o.mae, 2)].map((t) => el("td", { class: "n" }, t))))))
   );
+
+  /* ---- mô hình sai ở đâu ---- */
+  const E = S.errors;
+  $("near").textContent = pct(E.wrong.off_by_one, 0);
+  $("flip").textContent = pct(E.wrong.flipped);
+  $("slices").replaceChildren(...Object.entries(E.slices).map(([name, r]) =>
+    hbar(name, r.acc3, 1, false, `${name}: đúng ${pct(r.acc3)}, khoảng tin cậy 95% từ ${pct(r.ci95[0])} đến ${pct(r.ci95[1])}, đo trên ${num(r.texts, 0)} nội dung`)));
+  $("ece").textContent = num(E.calibration.Student.ece * 100) + " điểm phần trăm";
+  $("ece-big").textContent = num(E.calibration.ViSoBERT.ece * 100);
+  (function calibration() {
+    const W = 460, H = 330, L = 46, B = 44, x = (v) => L + ((v - 0.2) / 0.8) * (W - L - 16), y = (v) => H - B - ((v - 0.2) / 0.8) * (H - B - 14);
+    const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img", "aria-label": "Mức chắc chắn của mô hình so với tỷ lệ đúng thật: " + E.calibration.Student.bins.map(([c, r]) => `chắc ${pct(c, 0)} thì đúng ${pct(r, 0)}`).join(", ") });
+    for (const v of [0.2, 0.4, 0.6, 0.8, 1])
+      g.append(svg("line", { x1: L, x2: W - 16, y1: y(v), y2: y(v), class: "grid" }), svg("text", { x: L - 8, y: y(v) + 4, class: "tick", "text-anchor": "end" }, pct(v, 0)), svg("text", { x: x(v), y: H - B + 20, class: "tick", "text-anchor": v === 1 ? "end" : "middle" }, pct(v, 0)));
+    g.append(svg("line", { x1: x(0.2), y1: y(0.2), x2: x(1), y2: y(1), class: "mark-line" }), svg("text", { x: (L + W - 16) / 2, y: H - 6, class: "tick", "text-anchor": "middle" }, "Mô hình chắc bao nhiêu"), svg("text", { x: L + 8, y: y(1) + 20, class: "tick" }, "Đúng bao nhiêu"));
+    E.calibration.Student.bins.forEach(([c, r, share]) => g.append(hint(svg("circle", { cx: x(c), cy: y(r), r: 5 + 22 * Math.sqrt(share), class: "dot1", "fill-opacity": 0.85 }), `Khi chắc khoảng ${pct(c, 0)}, mô hình đúng ${pct(r, 0)}. Nhóm này chiếm ${pct(share, 0)} số dự đoán`)));
+    $("calibration").replaceChildren(g);
+  })();
+
   const A = S.audit;
   $("audit").replaceChildren(
     hbar("SVM bản đầu, cách chia cũ", A.original.acc, 1, true, "15.108 mẫu kiểm tra, phần lớn đã có trong tập huấn luyện"),

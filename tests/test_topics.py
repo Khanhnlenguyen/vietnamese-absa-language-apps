@@ -21,6 +21,8 @@ from absa.topics import TOPICS, find_topics
         ("cập nhật xong tệ hơn bản cũ", "update"),
         ("nhân viên gọi điện suốt ngày", "support"),
         ("dịch sai nghĩa nhiều", "content"),
+        ("trả lời đúng mà báo sai", "content"),
+        ("xóa app rồi mà vẫn gửi thông báo", "notify"),
     ],
 )
 def test_finds_topic(text, topic):
@@ -33,6 +35,21 @@ def test_praise_has_no_topic():
 
 def test_keyword_must_be_a_whole_word():
     assert "bug" not in find_topics("lagoon đẹp")
+
+
+@pytest.mark.parametrize(
+    ("text", "topic"),
+    [
+        ("không hiểu sao không vào được", "content"),
+        ("ứng dụng hay nhưng mất tiền mới học được", "billing"),
+        ("đã mua gói premium mà không vào học được", "price"),
+        ("đọc sách vui, không cần trả tiền", "price"),
+        ("càng ngày càng tệ", "update"),
+        ("quảng cáo làm phiền", "support"),
+    ],
+)
+def test_known_false_alarms_stay_out(text, topic):
+    assert topic not in find_topics(text)
 
 
 @pytest.fixture(scope="module")
@@ -62,7 +79,7 @@ def test_public_files_carry_no_user_identity(observatory):
 
 
 def test_quotes_are_clean(observatory):
-    blocked = re.compile(r"(?<!\w)(?:đm|vcl|vch|qq|đéo|căc|cặc|lồn|shit\w*|fuck\w*|del|tạo lao|quần què|lừa đảo|trung quốc)(?!\w)")
+    blocked = re.compile(r"(?<!\w)(?:đm|vcl|vch|qq|đéo|cức|aqq|căc|cặc|lồn|shit\w*|fuck\w*|del|tạo lao|quần què|lừa đảo|trung quốc)(?!\w)")
     quotes = [r[0] for app in observatory["quotes"].values() for rows in app.values() for r in rows]
     assert quotes
     assert not [q for q in quotes if blocked.search(q.lower()) or re.search(r"\d{9,}|https?:|@", q)]

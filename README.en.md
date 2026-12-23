@@ -1,0 +1,99 @@
+<div align="center">
+
+# Language App Observatory
+
+**What Vietnamese learners praise and complain about in 20 language apps, read from 623,000 Google Play reviews**
+
+[Tiếng Việt](README.md) · English
+
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-ViSoBERT-EE4C2C?logo=pytorch&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-TF--IDF-F7931E?logo=scikitlearn&logoColor=white)
+![Web](https://img.shields.io/badge/Web-GitHub%20Pages-222?logo=github&logoColor=white)
+
+### [Open the observatory](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html) · [Score a review](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/)
+
+<a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html"><img src="assets/observatory-demo.png" width="860" alt="Quarterly heatmap of low ratings for 20 language apps"></a>
+
+</div>
+
+A star rating does not say whether a user is talking about the **lessons**, the **app** or the **price**. This project trains models that read Vietnamese reviews, slang and emoji included, score each of the three aspects from 1 to 5, and track 20 language apps from 2019 to 2026. The websites are in Vietnamese.
+
+It started as a Deep Learning course project at the Industrial University of Ho Chi Minh City.
+
+## Highlights
+
+- **A 0.9 MB model that matches a 372 MB transformer.** ViSoBERT is fine-tuned on 20,342 labelled reviews, then labels 341,975 new ones to teach a small network that runs in the browser. Macro F1 on three levels: **72.8** against 71.8 for ViSoBERT.
+- **An evaluation without leakage.** The first version of this project duplicated data before splitting it, so 79% of its test sentences were also in training. The same SVM drops from 64.1% to 54.0% on unseen text. All results here use a split by content.
+- **An independent check.** On about 325,000 new reviews, model scores separate 4–5 star from 1–2 star ratings with an AUC of **0.938**. Stars were never used in training.
+- **Robust to typing without accents.** Accuracy on accent-stripped test reviews rose from 49.8% to 63.6% (five levels), at the same model size.
+- **Automatic detection of review storms.** In August 2022, Quizlet's share of 1–2 star reviews jumped from 4% to 72% after an update moved familiar study modes behind a paywall, according to its reviewers.
+
+## Results
+
+Measured on 5,658 reviews with 3,731 distinct texts, none of them seen in training. Each distinct text counts once.
+
+| Model | Macro F1, 3 levels | Accuracy, 3 levels | Accuracy, 5 levels | Within 1 point |
+|---|:-:|:-:|:-:|:-:|
+| **Distilled model (runs on the web)** | **72.8** (71.4–74.2) | **80.9** | **64.2** (62.9–65.5) | **90.3** |
+| ViSoBERT | 71.8 (70.3–73.1) | 79.6 | 63.2 (61.8–64.5) | 89.9 |
+| Logistic Regression | 70.5 (69.1–71.8) | 79.1 | 61.6 (60.3–62.9) | 89.2 |
+| Bi-GRU | 69.4 (67.9–70.8) | 78.3 | 60.2 (59.0–61.5) | 88.1 |
+| TextCNN | 68.8 (67.2–70.2) | 77.6 | 59.2 (57.9–60.5) | 88.0 |
+| Bi-LSTM | 68.8 (67.3–70.3) | 78.5 | 59.9 (58.7–61.3) | 88.2 |
+| Linear SVM | 67.7 (66.2–69.0) | 76.2 | 59.4 (58.1–60.7) | 86.8 |
+| *Majority class* | 43.0 (42.0–44.1) | 72.2 | 47.5 (46.1–48.9) | 72.6 |
+
+<sub>"3 levels" groups scores into bad (1–2), neutral (3) and good (4–5). Brackets show 95% confidence intervals, bootstrapped by review text.</sub>
+
+Labels are the ceiling here: identical reviews received the same label only 72% of the time, so three-level results are more dependable than exact scores.
+
+![Where the model fails and how reliable its confidence is](reports/figures/reliability.png)
+
+<sub>Left: share of reviews placed in the right three-level group, by type of review. Right: stated confidence against actual accuracy. Chart text is in Vietnamese.</sub>
+
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/system-overview-dark.svg">
+  <img src="reports/figures/system-overview.svg" alt="Labelled reviews train ViSoBERT, which scores new reviews. Its scores teach a small web model and feed the observatory" width="100%">
+</picture>
+
+1. Reviews are normalised (slang, emoji, stretched letters) and split so that identical texts stay in one set.
+2. ViSoBERT learns three aspects jointly, each with six classes: not mentioned, or a score from 1 to 5.
+3. Its probabilities on unlabelled reviews become soft labels for a TF-IDF network with 24 hidden units, stored as int8.
+4. The same weights run in Python and JavaScript. Tests compare both on 60 sentences.
+5. Monthly low-rating shares are compared with the previous six months by a two-proportion test (z > 4).
+
+## Quick start
+
+```bash
+git clone https://github.com/Khanhnlenguyen/vietnamese-absa-language-apps.git
+cd vietnamese-absa-language-apps
+pip install -e .
+python -m absa.predict "Bài học hay nhưng gói pro đắt quá"
+```
+
+```python
+from absa.predict import Predictor
+
+Predictor().predict("app lag, ko vào đc")
+# {"Lesson_Quality": -1, "App_Performance": 1, "Cost": -1}   (-1 means not mentioned)
+```
+
+The full pipeline, from crawling to figures, is listed in the [Vietnamese README](README.md#chạy-lại-từ-đầu).
+
+## Limitations
+
+- Labels were made by the team with help from an LLM and only spot-checked.
+- Sarcasm and jokes still fool the model. Reviews that mix praise and complaints are the hardest.
+- Reviewers do not represent all users, and Google Play may have removed older reviews.
+- Complaint topics come from keyword rules. In a random check, 89% of topic tags were right. That check was read by an AI assistant, not a second person.
+
+More detail, in Vietnamese: [model card](reports/MODEL_CARD.md) and [data card](reports/DATA_CARD.md).
+
+## Team
+
+Nguyễn Lê Nguyên Khánh, Huỳnh Quốc Anh, Trần Quang Hưng. Supervisor: Dr. Đặng Thị Phúc.
+
+This is a study project, not affiliated with any of the apps. Reviews belong to the people who posted them on Google Play.
