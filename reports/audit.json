@@ -1,0 +1,47 @@
+{
+ "original": {
+  "acc": 0.6410510987556262,
+  "macro_f1": 0.6462270027444568,
+  "seen_in_train_clean": 0.7949430765157532,
+  "seen_in_train_raw": 0.9121657400052952,
+  "n_test": 15108
+ },
+ "unseen_aug_train": {
+  "acc": 0.539913336543091,
+  "macro_f1": 0.45619556035518755,
+  "n_test": 10385
+ },
+ "unseen_no_aug": {
+  "acc": 0.5607125662012518,
+  "macro_f1": 0.47141249854317985,
+  "n_test": 10385
+ },
+ "unseen_new_pipeline": {
+  "acc": 0.6249398170438132,
+  "macro_f1": 0.5703362778526604,
+  "n_test": 10385
+ },
+ "label_agreement": {
+  "Lesson_Quality": {
+   "rows": 12110,
+   "agreement": 0.7379025598678778
+  },
+  "App_Performance": {
+   "rows": 11369,
+   "agreement": 0.7036678687659425
+  },
+  "Cost": {
+   "rows": 62,
+   "agreement": 0.7903225806451613
+  },
+  "overall": {
+   "rows": 23541,
+   "agreement": 0.7215071577248205
+  }
+ },
+ "hay": {
+  "comments": 5618,
+  "comments_total": 29996,
+  "dropped_rows": 683
+ }
+}

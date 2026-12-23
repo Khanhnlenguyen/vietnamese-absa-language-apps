@@ -1,0 +1,29 @@
+[project]
+name = "absa-language-apps"
+version = "2.0.0"
+description = "Phân tích cảm xúc theo khía cạnh cho đánh giá ứng dụng học ngoại ngữ bằng tiếng Việt"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "scikit-learn"]
+
+[project.optional-dependencies]
+train = ["torch", "transformers", "sentencepiece", "protobuf", "matplotlib"]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]

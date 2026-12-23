@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Khóa và cấu hình riêng
+.env
+.env.*
+*.key
+
+# Mô hình và kết quả huấn luyện lớn
+*.h5
+*.keras
+*.safetensors
+*.bin
+PhoBERT_Results/
+
+# Hệ điều hành và trình soạn thảo
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+.vscode/
+.idea/

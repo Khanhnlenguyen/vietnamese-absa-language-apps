@@ -1,0 +1,15 @@
+Báo cáo Thường kỳ 2: TEXT CLASSIFICATION
+Nhóm 8 - Đề tài: Phân tích cảm xúc người dùng theo các khía cạnh dựa trên đánh giá của một số ứng dụng học ngoại ngữ sử dụng các kỹ thuật NLP và LLM
+Các thành viên:
+- Nguyễn Lê Nguyên Khánh
+- Huỳnh Quốc Anh
+- Trần Quang Hưng
+
+
+- Nguồn dữ liệu: file comments.csv chứa 30000 mẫu đánh giá thực tế từ người dùng Việt Nam mà nhóm tự thu thập (cào) trên 5 ứng dụng học ngoại ngữ: Elsa, Duolingo, Lingodeer, Memrise, Cake.
+
+      Elsa: us.nobarriers.elsa
+      Doulingo: com.duolingo
+      Lingodeer: com.lingodeer
+      Cake: me.mycake
+      Memrise: com.memrise.android.memrisecompanion

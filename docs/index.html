@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chấm điểm bình luận app học ngoại ngữ</title>
+<meta name="description" content="Phân tích cảm xúc theo khía cạnh cho đánh giá ứng dụng học ngoại ngữ bằng tiếng Việt. Mô hình chạy ngay trong trình duyệt.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%235b3fb5'/%3E%3Cpath d='M8 17l6 6L25 9' fill='none' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="top" aria-label="Các phần của trang">
+    <strong>Nhóm 08, Học sâu IUH</strong>
+    <a href="#thu">Chấm thử</a><a href="#lo">Chấm nhiều câu</a><a href="#du-lieu">Dữ liệu</a><a href="#mo-hinh">Mô hình</a>
+    <a data-repo href="#">Mã nguồn</a>
+  </nav>
+
+  <header class="intro" id="thu">
+    <h1>Chấm điểm bình luận về app học ngoại ngữ</h1>
+    <p>Gõ một bình luận tiếng Việt. Mô hình cho điểm riêng phần bài học, ứng dụng và chi phí, rồi gạch chân những từ kéo điểm lên hoặc xuống.</p>
+  </header>
+
+  <main>
+  <div class="sheet">
+    <div class="write">
+      <label for="text">Bình luận</label>
+      <textarea id="text" maxlength="1000" spellcheck="false"></textarea>
+      <div class="samples" id="samples" aria-label="Câu mẫu"></div>
+      <div class="stack" style="gap:6px">
+        <h3 id="marked-title">Từ ảnh hưởng đến điểm</h3>
+        <div class="marked" id="marked" aria-live="polite"></div>
+        <div class="legend"><span><i style="background:var(--good)"></i>kéo điểm lên</span><span><i style="background:var(--bad)"></i>kéo điểm xuống</span></div>
+      </div>
+    </div>
+    <div class="grade" id="grade"></div>
+  </div>
+
+  <section id="lo">
+    <div class="head">
+      <h2>Chấm nhiều câu một lúc</h2>
+      <p class="soft">Mỗi dòng một bình luận, hoặc mở tệp CSV, TXT. Dữ liệu được xử lý trên máy của bạn và không gửi đi đâu.</p>
+    </div>
+    <div class="stack">
+      <label for="many">Danh sách bình luận</label>
+      <textarea id="many" rows="5"></textarea>
+      <div class="tools">
+        <button class="btn main" id="run">Chấm điểm</button>
+        <button class="btn" id="open">Mở tệp</button>
+        <input type="file" id="file" accept=".csv,.txt,text/csv,text/plain" hidden>
+        <button class="btn" id="save" disabled>Tải kết quả CSV</button>
+        <span id="status" class="small soft" role="status"></span>
+      </div>
+      <div id="summary"></div>
+      <div class="scroll" id="results"></div>
+    </div>
+  </section>
+
+  <section id="du-lieu">
+    <div class="head">
+      <h2>Người dùng khen gì, chê gì</h2>
+      <p class="soft"><span id="total"></span> bình luận Google Play về năm ứng dụng, đã gán nhãn theo ba khía cạnh.</p>
+    </div>
+    <div class="stack" style="gap:30px">
+      <div class="seg" id="aspects" role="group" aria-label="Chọn khía cạnh"></div>
+      <div class="stack">
+        <h3 id="apps-title"></h3>
+        <div class="legend"><span><i style="background:var(--bad)"></i>Tệ (1–2)</span><span><i style="background:var(--mid)"></i>Bình thường (3)</span><span><i style="background:var(--good)"></i>Tốt (4–5)</span></div>
+        <div class="bars" id="apps"></div>
+      </div>
+      <div class="two">
+        <div class="stack"><h3>Từ hay gặp khi chê</h3><div class="stack" id="neg" style="gap:8px"></div></div>
+        <div class="stack"><h3>Từ hay gặp khi khen</h3><div class="stack" id="pos" style="gap:8px"></div></div>
+      </div>
+      <p class="small soft">Phần trăm là tỷ lệ bình luận trong nhóm có chứa từ đó. Chỉ liệt kê những từ xuất hiện ở nhóm này nhiều hơn hẳn nhóm kia.</p>
+    </div>
+  </section>
+
+  <section id="mo-hinh">
+    <div class="head">
+      <h2>Mô hình đáng tin đến đâu</h2>
+      <p class="soft">Đo trên <span id="ntest"></span> bình luận với <span id="ntexts"></span> nội dung khác nhau, không nội dung nào có trong dữ liệu huấn luyện. Khi so sánh các mô hình, mỗi nội dung chỉ tính một lần.</p>
+    </div>
+    <div class="stack" style="gap:52px">
+      <div class="stack">
+        <div class="tools"><h3 style="margin-right:auto">So sánh các mô hình</h3><div class="seg" id="metrics" role="group" aria-label="Chọn chỉ số"></div></div>
+        <div class="plot" id="models"></div>
+        <p class="small soft" id="metric-note"></p>
+        <details><summary>Xem bảng số liệu</summary><div class="scroll" id="model-table"></div></details>
+      </div>
+      <div class="two">
+        <div class="stack">
+          <h3>Kết quả bản đầu cao hơn thực tế</h3>
+          <p>Bản đầu nhân bản dữ liệu rồi mới chia tập, nên <span id="leak"></span> câu kiểm tra đã nằm sẵn trong tập huấn luyện. Cùng mô hình SVM đó, khi gặp câu mới thì điểm giảm hẳn.</p>
+          <div class="plot" id="audit"></div>
+          <p class="small soft">Đếm theo từng dòng như bản đầu, nên lệch nhẹ so với bảng so sánh ở trên.</p>
+        </div>
+        <div class="stack">
+          <h3>Nhãn dữ liệu cũng không nhất quán</h3>
+          <p>Với những câu lặp lại giống hệt nhau, nhãn chỉ trùng với nhãn phổ biến nhất <span id="agree"></span> số lần. Ranh giới giữa điểm 4 và 5 là chỗ dễ lệch nhất, nên rất khó đòi hỏi mô hình chính xác tuyệt đối ở thang 5 mức.</p>
+          <p>Vì vậy, khi dùng thực tế, hãy nhìn vào ba nhóm tệ, bình thường và tốt trước, rồi mới đến điểm cụ thể.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer class="foot small">
+    <p>Nguyễn Lê Nguyên Khánh, Huỳnh Quốc Anh, Trần Quang Hưng. Giảng viên hướng dẫn: TS. Đặng Thị Phúc.</p>
+    <p class="soft">Đồ án học tập. Kết quả phản ánh bình luận đã thu thập, không phải đánh giá chính thức về các ứng dụng. <a data-repo href="#">Xem mã nguồn trên GitHub</a></p>
+  </footer>
+</div>
+<div id="tip" role="presentation"></div>
+<script src="model.js"></script>
+<script src="weights.js"></script>
+<script src="stats.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Cài đặt chính nằm ở pyproject.toml:
+#   pip install -e .                 chỉ dự đoán và mô hình tuyến tính
+#   pip install -e ".[train,dev]"    thêm huấn luyện và kiểm thử
+#
+# Dưới đây là thư viện cho các notebook của bản đầu.
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+joblib
+tqdm
+underthesea
+tensorflow
+gensim
+torch
+transformers
+accelerate
+google-play-scraper
+google-generativeai
+openpyxl
+notebook
