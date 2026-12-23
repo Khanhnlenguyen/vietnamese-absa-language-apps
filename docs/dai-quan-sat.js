@@ -73,8 +73,8 @@
     const has = all[0].map((_, i) => all.some((s) => s[i].p !== null));
     const from = has.indexOf(true), to = has.lastIndexOf(true);
     const data = all.map((s) => s.slice(from, to + 1)), len = to - from + 1;
-    const W = Math.max(320, $("line").clientWidth || 1000), narrow = W < 620, H = narrow ? 240 : 300;
-    const L = 44, R = 14, TOP = 34, B = 30, top = Math.max(0.1, ...data.flat().map((d) => d.p || 0));
+    const W = Math.max(320, $("line").clientWidth || 1000), narrow = W < 620, H = narrow ? 260 : 310;
+    const L = 44, R = 14, TOP = narrow ? 62 : 46, B = 30, top = Math.max(0.1, ...data.flat().map((d) => d.p || 0));
     const step = top > 0.5 ? 0.2 : top > 0.25 ? 0.1 : 0.05, max = Math.ceil((top * 1.05) / step) * step;
     const x = (i) => L + (len === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (len - 1)), y = (p) => TOP + (1 - p / max) * (H - TOP - B);
     const name = monthly ? monthName : quarterName;
@@ -84,11 +84,14 @@
     const labels = data[0].map((d, i) => [d.t, i]).filter(([t]) => (len <= 16 && monthly ? true : monthly ? t.endsWith("-01") : t.endsWith("Q1")));
     const skip = Math.ceil(labels.length / (W / (len <= 16 && monthly ? 62 : 48)));
     labels.forEach(([t, i], k) => { if (k % skip === 0) g.append(svg("text", { x: x(i), y: H - 8, class: "tick", "text-anchor": i === len - 1 ? "end" : "middle" }, len <= 16 && monthly ? `${+t.slice(5)}/${t.slice(2, 4)}` : t.slice(0, 4))); });
-    O.events.filter((e) => e.app === current).forEach((e) => {
-      const i = data[0].findIndex((d) => d.t === (monthly ? e.month : quarter(e.month)));
-      if (i < 0) return;
-      const end = x(i) > W - 120 ? "end" : x(i) < 100 ? "start" : "middle";
-      g.append(svg("line", { x1: x(i), x2: x(i), y1: TOP - 8, y2: H - B, class: "mark-line" }), svg("text", { x: x(i), y: TOP - 14, class: "tick strong", "text-anchor": end }, `${+e.month.slice(5)}/${e.month.slice(0, 4)}: ${pct(e.after, 0)}`));
+    /* Nhãn của các đợt chê. Nhãn nào chạm nhãn trước thì lùi xuống dòng còn trống. */
+    const edge = [-Infinity, -Infinity, -Infinity];
+    O.events.filter((e) => e.app === current).map((e) => [e, data[0].findIndex((d) => d.t === (monthly ? e.month : quarter(e.month)))]).filter(([, i]) => i >= 0).sort((a, b) => a[1] - b[1]).forEach(([e, i]) => {
+      const label = `${+e.month.slice(5)}/${e.month.slice(0, 4)}: ${pct(e.after, 0)}`, wide = label.length * 7.6;
+      const end = x(i) > W - 60 ? "end" : x(i) < 60 ? "start" : "middle", left = x(i) - (end === "end" ? wide : end === "start" ? 0 : wide / 2);
+      const row = Math.max(0, edge.findIndex((v) => left > v + 6));
+      edge[row] = left + wide;
+      g.append(svg("line", { x1: x(i), x2: x(i), y1: 26 + row * 16, y2: H - B, class: "mark-line" }), svg("text", { x: x(i), y: 20 + row * 16, class: "tick strong", "text-anchor": end }, label));
     });
     data.forEach((s, k) => {
       let d = "", pen = false;
