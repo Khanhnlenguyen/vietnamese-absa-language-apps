@@ -20,22 +20,32 @@ LEVELS = ["không nhắc tới", "rất tệ", "tệ", "bình thường", "tốt
 
 
 class Predictor:
+    """TF-IDF n-gram, một lớp ẩn ReLU và ba đầu ra softmax. Trọng số đọc từ docs/weights.js."""
+
     def __init__(self, path=WEB_DIR / "weights.js"):
         raw = json.loads(path.read_text(encoding="utf-8").split("=", 1)[1].rstrip().rstrip(";"))
+
+        def arr(key, dtype):
+            return np.frombuffer(base64.b64decode(raw[key]), dtype)
+
         self.vocab = {v: i for i, v in enumerate(raw["vocab"].split("\n"))}
-        self.idf = np.frombuffer(base64.b64decode(raw["idf"]), "<u2") * raw["idfScale"]
-        w = np.frombuffer(base64.b64decode(raw["weights"]), np.int8)
-        self.w = w.reshape(len(ASPECTS), N_CLASSES, -1) * np.array(raw["scale"])[:, None, None]
+        self.idf = arr("idf", "<u2") * raw["idfScale"]
+        hidden = len(raw["embScale"])
+        self.emb = arr("emb", np.int8).reshape(-1, hidden)
+        self.emb_scale = np.array(raw["embScale"])
         self.bias = np.array(raw["bias"])
+        self.head = arr("head", "<f4").reshape(-1, hidden)
+        self.head_bias = np.array(raw["headBias"])
 
     def predict_proba(self, text: str) -> np.ndarray:
         """Ma trận 3 khía cạnh x 6 lớp (lớp 0 là không nhắc tới)."""
         tf = Counter(self.vocab[f] for f in features(text) if f in self.vocab)
-        z = self.bias.copy()
+        h = self.bias.copy()
         if tf:
             idx = np.array(list(tf))
             x = np.array([1 + math.log(c) for c in tf.values()]) * self.idf[idx]
-            z = z + self.w[:, :, idx] @ (x / np.linalg.norm(x))
+            h = h + (x / np.linalg.norm(x)) @ self.emb[idx] * self.emb_scale
+        z = (self.head @ np.maximum(h, 0) + self.head_bias).reshape(len(ASPECTS), N_CLASSES)
         e = np.exp(z - z.max(1, keepdims=True))
         return e / e.sum(1, keepdims=True)
 
@@ -44,9 +54,7 @@ class Predictor:
         if not tokenize(text):
             return dict.fromkeys(ASPECTS, -1)
         p = self.predict_proba(text)
-        return {
-            a: int(p[i, 1:].argmax()) + 1 if p[i].argmax() else -1 for i, a in enumerate(ASPECTS)
-        }
+        return {a: int(p[i, 1:].argmax()) + 1 if p[i].argmax() else -1 for i, a in enumerate(ASPECTS)}
 
 
 def main(argv=None):

@@ -22,7 +22,8 @@ plt.rcParams.update({
     "axes.spines.right": False, "axes.titlesize": 11.5, "axes.titleweight": "bold", "axes.titlelocation": "left",
     "axes.titlecolor": INK, "figure.dpi": 160, "savefig.bbox": "tight", "savefig.pad_inches": 0.25,
 })
-NAMES = {"Majority": "Luôn đoán lớp đông nhất", "LogReg": "Logistic Regression", "LinearSVM": "Linear SVM"}
+NAMES = {"Majority": "Luôn đoán lớp đông nhất", "LogReg": "Logistic Regression", "LinearSVM": "Linear SVM",
+         "Student": "Bản chưng cất (trên web)"}
 
 
 def vn(x, d=1):
@@ -75,7 +76,7 @@ def leakage(audit):
     rows = [
         ("SVM bản đầu,\nchia ngẫu nhiên sau khi tăng cường", audit["original"]["acc"], MID),
         ("SVM bản đầu,\ncâu chưa từng thấy", audit["unseen_aug_train"]["acc"], MID),
-        ("Pipeline mới (Logistic Regression),\ncâu chưa từng thấy", audit["unseen_new_pipeline"]["acc"], GOOD),
+        ("Đặc trưng mới (Logistic Regression),\ncâu chưa từng thấy", audit["unseen_new_pipeline"]["acc"], GOOD),
     ]
     fig, ax = plt.subplots(figsize=(8.6, 2.7), layout="constrained")
     for y, (_, v, c) in enumerate(rows[::-1]):
@@ -171,6 +172,74 @@ def training_curves(runs):
     save(fig, "training_curves")
 
 
+def quarters(obs):
+    names = sorted({f"{m[:4]}-{(int(m[5:]) + 2) // 3}" for m in obs["months"]})
+    at = [names.index(f"{m[:4]}-{(int(m[5:]) + 2) // 3}") for m in obs["months"]]
+    return names, lambda a: np.bincount(at, a, len(names))
+
+
+def observatory_heatmap(obs):
+    names, group = quarters(obs)
+    apps = sorted(obs["apps"].values(), key=lambda a: sum(a["low"]) / a["n"], reverse=True)
+    grid = np.full((len(apps), len(names)), np.nan)
+    for r, a in enumerate(apps):
+        n, low = group(a["month"]), group(a["low"])
+        ok = n >= 20
+        grid[r, ok] = low[ok] / n[ok]
+    cmap = LinearSegmentedColormap.from_list("red", ["#f6f5fb", BAD2, BAD])
+    cmap.set_bad("white")
+    fig, ax = plt.subplots(figsize=(11, 5.6), layout="constrained")
+    im = ax.pcolormesh(grid, cmap=cmap, vmin=0, vmax=0.4, edgecolors="white", linewidth=1.6)
+    index = {id_: a["name"] for id_, a in obs["apps"].items()}
+    order = [a["name"] for a in apps]
+    for e in obs["events"]:
+        q = names.index(f"{e['month'][:4]}-{(int(e['month'][5:]) + 2) // 3}")
+        ax.plot(q + 0.5, order.index(index[e["app"]]) + 0.5, "o", ms=5.5, color=INK, mec="white", mew=1.4)
+    ax.invert_yaxis()
+    ax.set(yticks=np.arange(len(apps)) + 0.5, yticklabels=order, xticks=np.arange(0, len(names), 4) + 0.5,
+           xticklabels=[n[:4] for n in names[::4]])
+    ax.spines[:].set_visible(False)
+    ax.tick_params(length=0)
+    bar = fig.colorbar(im, ax=ax, shrink=0.4, aspect=14, ticks=[0, 0.2, 0.4], pad=0.01)
+    bar.ax.set_yticklabels(["0%", "20%", "≥40%"])
+    bar.outline.set_visible(False)
+    bar.ax.tick_params(length=0)
+    fig.suptitle("Tỷ lệ đánh giá 1–2 sao theo quý. Chấm đen là đợt chê bất thường", x=0.01, ha="left", fontweight="bold", fontsize=13)
+    save(fig, "observatory_heatmap")
+
+
+def biggest_event(obs):
+    a = obs["apps"]["com.quizlet.quizletandroid"]
+    n, low = np.array(a["month"]), np.array(a["low"])
+    p = np.where(n >= 20, low / np.maximum(n, 1), np.nan)
+    fig, ax = plt.subplots(figsize=(11, 3), layout="constrained")
+    ax.plot(p, color=GOOD, lw=2)
+    i = obs["months"].index("2022-08")
+    ax.annotate("Tháng 8/2022: 72%\nngười dùng đòi quay lại bản cũ", (i, p[i]), xytext=(12, -8), textcoords="offset points", va="top", fontweight="bold")
+    ax.set(xticks=range(0, len(n), 12), xticklabels=[m[:4] for m in obs["months"][::12]], ylim=(0, 0.8), yticks=[0, 0.2, 0.4, 0.6, 0.8])
+    ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
+    ax.grid(axis="y", color=LINE, lw=0.8)
+    ax.spines["left"].set_visible(False)
+    ax.tick_params(length=0)
+    fig.suptitle("Quizlet: tỷ lệ 1–2 sao theo tháng", x=0.01, ha="left", fontweight="bold", fontsize=13)
+    save(fig, "event_quizlet")
+
+
+def hidden_complaints(obs):
+    v = obs["validation"]
+    fig, ax = plt.subplots(figsize=(8.6, 2.9), layout="constrained")
+    for y, s in enumerate(("1", "2", "3", "4", "5")):
+        r = v["by_stars"][s]
+        ax.barh(y, r["complaint"], height=0.62, color=BAD if int(s) >= 4 else BAD2)
+        ax.text(r["complaint"] + 0.01, y, f"{r['complaint']:.0%}", va="center", fontweight="bold")
+        ax.text(1.0, y, f"{r['n']:,} bình luận".replace(",", "."), va="center", ha="right", color=SOFT, fontsize=9)
+    ax.set(xlim=(0, 1), xticks=[], yticks=range(5), yticklabels=[f"{s} sao" for s in range(1, 6)])
+    ax.spines[["left", "bottom"]].set_visible(False)
+    ax.tick_params(length=0)
+    fig.suptitle(f"{v['hidden']['of_all_complaints']:.0%} lời chê nằm trong đánh giá 4–5 sao", x=0.01, ha="left", fontweight="bold", fontsize=13)
+    save(fig, "hidden_complaints")
+
+
 if __name__ == "__main__":
     df = load_labeled()
     _, _, test = split_by_text(df)
@@ -184,4 +253,10 @@ if __name__ == "__main__":
     model_comparison(runs)
     confusion(runs, test)
     training_curves(runs)
+    observatory = REPORT_DIR / "observatory.json"
+    if observatory.exists():
+        obs = json.loads(observatory.read_text(encoding="utf-8"))
+        observatory_heatmap(obs)
+        biggest_event(obs)
+        hidden_complaints(obs)
     print("Đã vẽ:", *sorted(p.name for p in FIGURE_DIR.glob("*.png")))

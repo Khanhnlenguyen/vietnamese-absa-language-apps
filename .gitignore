@@ -24,3 +24,9 @@ desktop.ini
 ~$*
 .vscode/
 .idea/
+
+# Bình luận thô của đài quan sát và trọng số huấn luyện
+data/raw/
+*.pt
+*.pt.best
+*.npz

@@ -1,46 +1,12 @@
 (function () {
   "use strict";
-  const $ = (id) => document.getElementById(id);
-  const el = (tag, attrs = {}, ...kids) => {
-    const n = document.createElement(tag);
-    for (const [k, v] of Object.entries(attrs)) {
-      if (k === "style") n.style.cssText = v;
-      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
-      else n.setAttribute(k, v);
-    }
-    n.append(...kids);
-    return n;
-  };
+  const { $, el, num, pct, hint, segment } = UI;
   const S = globalThis.ABSA_STATS, model = ABSA.load(globalThis.ABSA_WEIGHTS);
   const ASPECTS = ["Lesson_Quality", "App_Performance", "Cost"];
   const VI = S.aspectVi;
   const WORD = ["", "Rất tệ", "Tệ", "Bình thường", "Tốt", "Rất tốt"];
   const COLOR = ["", "--bad", "--bad-2", "--mid", "--good-2", "--good"];
-  const num = (x, d = 1) => x.toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d });
-  const pct = (x, d = 1) => num(x * 100, d) + "%";
   const tone = (s) => (s <= 2 ? "bad" : s >= 4 ? "good" : "");
-  /* Trên GitHub Pages, địa chỉ repo suy ra được từ địa chỉ trang. Ở nơi khác thì ẩn liên kết. */
-  const owner = location.hostname.match(/^([\w-]+)\.github\.io$/);
-  document.querySelectorAll("[data-repo]").forEach((a) =>
-    owner ? (a.href = `https://github.com/${owner[1]}/${location.pathname.split("/")[1]}`) : a.remove()
-  );
-
-  /* ---- chú giải khi rê chuột hoặc chạm ---- */
-  const tip = $("tip");
-  function hint(node, text) {
-    const show = (e) => {
-      tip.textContent = text;
-      tip.classList.add("on");
-      const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
-      tip.style.left = Math.max(8, x) + "px";
-      tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 12) + "px";
-    };
-    node.addEventListener("pointermove", show);
-    node.addEventListener("pointerdown", show);
-    node.addEventListener("pointerleave", () => tip.classList.remove("on"));
-    return node;
-  }
-
   /* ---- chấm một câu ---- */
   const SAMPLES = [
     ["Khen bài, chê giá", "Bài học rất hay, phát âm dễ hiểu nhưng gói pro đắt quá, quảng cáo liên tục"],
@@ -196,13 +162,6 @@
     if (!said) track.append(el("span", { class: "soft", style: "place-items:center start" }, "Không bình luận nào nhắc tới"));
     return el("div", { class: "bar" }, el("div", {}, name), track, el("div", { class: "end" }, `${pct(said / all, 0)} nhắc tới`));
   }
-  function segment(box, items, onpick) {
-    const btns = items.map(([key, label], i) =>
-      el("button", { type: "button", "aria-pressed": String(i === 0), onclick: () => { btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j))); onpick(key); } }, label)
-    );
-    box.append(...btns);
-    onpick(items[0][0]);
-  }
   function drawAspect(a) {
     $("apps-title").textContent = `Đánh giá về ${VI[a].toLowerCase()} theo từng app`;
     const good = (n) => (n[4] + n[5]) / (n.slice(1).reduce((x, y) => x + y, 0) || 1);
@@ -219,7 +178,7 @@
   segment($("aspects"), ASPECTS.map((a) => [a, VI[a]]), drawAspect);
 
   /* ---- mô hình ---- */
-  const NAMES = { Majority: "Luôn đoán lớp đông nhất", LogReg: "Logistic Regression", LinearSVM: "Linear SVM" };
+  const NAMES = { Majority: "Luôn đoán lớp đông nhất", LogReg: "Logistic Regression", LinearSVM: "Linear SVM", Student: "Bản chưng cất (trên web)" };
   const METRICS = {
     macro_f1_3: ["F1 theo 3 mức", "Trung bình F1 của ba nhóm tệ, bình thường và tốt. Chỉ số này không bị nhóm khen, vốn chiếm đa số, che lấp."],
     acc3: ["Đúng 3 mức", "Tỷ lệ xếp đúng vào ba nhóm tệ, bình thường và tốt. Luôn đoán khen cũng đã đúng phần lớn, nên cần đọc kèm F1."],
@@ -243,7 +202,7 @@
   $("audit").replaceChildren(
     hbar("SVM bản đầu, cách chia cũ", A.original.acc, 1, true, "15.108 mẫu kiểm tra, phần lớn đã có trong tập huấn luyện"),
     hbar("SVM bản đầu, câu mới", A.unseen_aug_train.acc, 1, true, "Cùng cách làm, chỉ kiểm tra trên câu chưa từng thấy"),
-    hbar("Mô hình đang chạy trên web", A.unseen_new_pipeline.acc, 1, false, "Logistic Regression với đặc trưng mới, kiểm tra trên cùng tập câu mới")
+    hbar("Đặc trưng mới, câu mới", A.unseen_new_pipeline.acc, 1, false, "Logistic Regression với đặc trưng mới, kiểm tra trên cùng tập câu mới")
   );
   $("leak").textContent = pct(A.original.seen_in_train_clean, 0);
   $("agree").textContent = pct(A.label_agreement.overall.agreement, 0);

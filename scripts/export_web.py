@@ -1,7 +1,7 @@
-"""Huấn luyện mô hình gọn cho web và xuất dữ liệu cho docs/.
+"""Nén mô hình đã chưng cất và xuất dữ liệu cho docs/.
 
 Tạo ra:
-  docs/weights.js   trọng số int8 của Logistic Regression
+  docs/weights.js   trọng số int8 của mô hình học trò (từ scripts/distill.py)
   docs/stats.js     số liệu cho phần thống kê và so sánh mô hình
 """
 
@@ -13,14 +13,13 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from absa.config import APP_NAMES, ASPECT_VI, ASPECTS, N_CLASSES, REPORT_DIR, WEB_DIR  # noqa: E402
+from absa.config import APP_NAMES, ASPECT_VI, ASPECTS, N_CLASSES, RAW_DIR, REPORT_DIR, WEB_DIR  # noqa: E402
 from absa.data import load_labeled, split_by_text  # noqa: E402
-from absa.linear import LinearABSA  # noqa: E402
 from absa.metrics import evaluate  # noqa: E402
+from absa.predict import Predictor  # noqa: E402
 
 STOP = set(
     "là thì mà và của các những một cái này kia để cho nó trong với có tôi mình bạn em mọi người "
@@ -29,41 +28,40 @@ STOP = set(
 )
 
 
+# Âm tiết chỉ có nghĩa khi đi trong cụm ("hữu ích", "đăng nhập"), nên không liệt kê riêng.
+FRAGMENT = set("không nhận làm phiên chả ích đăng tự báo đọc đúng thoát tuyệt".split())
+
+
 def b64(a):
     return base64.b64encode(a.tobytes()).decode()
 
 
-def export_model(df):
-    train, val, test = split_by_text(df)
-    fit = pd.concat([train, val])
-    m = LinearABSA(C=1.0, balance=0.5).fit(fit["X_tho"], fit[ASPECTS].values)
-    vocab = m.vec.get_feature_names_out().tolist()
-    idf = m.vec.idf_
-    coef = np.zeros((len(ASPECTS), N_CLASSES, len(vocab)))
-    bias = np.full((len(ASPECTS), N_CLASSES), -20.0)
-    for i, c in enumerate(m.models):
-        coef[i, c.classes_], bias[i, c.classes_] = c.coef_, c.intercept_
-    scale = np.abs(coef).max(axis=(1, 2)) / 127
-    q = np.round(coef / scale[:, None, None]).astype(np.int8)
-    idf_scale = idf.max() / 65535
-    qi = np.round(idf / idf_scale).astype("<u2")
+def export_model():
+    """Nén mô hình học trò: mỗi chiều của lớp ẩn dùng int8 với một hệ số riêng."""
+    z = np.load(RAW_DIR / "student.npz")
+    vocab, idf, emb = z["vocab"].tolist(), z["idf"], z["emb"]
     assert not any("\n" in v for v in vocab)
+    scale = np.abs(emb).max(0) / 127
+    idf_scale = float(idf.max() / 65535)
     payload = {
-        "aspects": ASPECTS, "vocab": "\n".join(vocab), "idf": b64(qi), "idfScale": idf_scale,
-        "weights": b64(q), "scale": scale.tolist(), "bias": bias.round(5).tolist(),
+        "aspects": ASPECTS, "vocab": "\n".join(vocab),
+        "idf": b64(np.round(idf / idf_scale).astype("<u2")), "idfScale": idf_scale,
+        "emb": b64(np.round(emb / scale).astype(np.int8)), "embScale": scale.astype(float).round(8).tolist(),
+        "bias": z["bias"].astype(float).round(6).tolist(),
+        "head": b64(z["head.weight"].astype("<f4")), "headBias": z["head.bias"].astype(float).round(6).tolist(),
     }
     (WEB_DIR / "weights.js").write_text(
         "globalThis.ABSA_WEIGHTS=" + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n",
         encoding="utf-8",
     )
-    # Đánh giá đúng phiên bản đã lượng tử hóa mà web sử dụng.
-    X = m.vec.transform(test["X_tho"]).tocsr()
-    X = X.multiply(1 / idf).multiply(qi * idf_scale).tocsr()
-    norm = np.sqrt(np.asarray(X.multiply(X).sum(1)).ravel())
-    logits = np.stack([(X @ (q[i] * scale[i]).T) / np.maximum(norm, 1e-9)[:, None] + bias[i] for i in range(3)], 1)
-    p = np.exp(logits - logits.max(-1, keepdims=True))
-    p /= p.sum(-1, keepdims=True)
-    return evaluate(test[ASPECTS].values, p, test["norm"], interval=True), test, p
+
+
+def check_model(df):
+    """Đo đúng phiên bản đã nén mà web sử dụng, trên tập test chưa từng thấy."""
+    _, _, test = split_by_text(df)
+    model = Predictor()
+    proba = np.stack([model.predict_proba(t) for t in test["X_tho"]])
+    return evaluate(test[ASPECTS].values, proba, test["norm"], interval=True), test, proba
 
 
 def terms(df, aspect, k=9):
@@ -72,7 +70,7 @@ def terms(df, aspect, k=9):
         c = Counter()
         for s in d["norm"]:
             w = s.split()
-            grams = {t for t in w if t not in STOP and len(t) > 1}
+            grams = {t for t in w if t not in STOP and t not in FRAGMENT and len(t) > 1}
             grams |= {f"{a} {b}" for a, b in zip(w, w[1:]) if a not in STOP and b not in STOP and b != "quảng"}
             c.update(grams)
         return c
@@ -114,7 +112,11 @@ def terms(df, aspect, k=9):
 
 def main():
     df = load_labeled()
-    web_eval, test, proba = export_model(df)
+    if (RAW_DIR / "student.npz").exists():
+        export_model()
+    else:
+        print("Không có data/raw/student.npz, giữ nguyên docs/weights.js")
+    web_eval, test, proba = check_model(df)
     counts = {
         app: {a: np.bincount(d[a], minlength=N_CLASSES).tolist() for a in ASPECTS}
         for app, d in df.groupby("App")

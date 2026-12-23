@@ -1,12 +1,13 @@
 [project]
 name = "absa-language-apps"
-version = "2.0.0"
-description = "Phân tích cảm xúc theo khía cạnh cho đánh giá ứng dụng học ngoại ngữ bằng tiếng Việt"
+version = "3.0.0"
+description = "Phân tích cảm xúc theo khía cạnh và đài quan sát bình luận app học ngoại ngữ bằng tiếng Việt"
 requires-python = ">=3.10"
 dependencies = ["numpy", "pandas", "scikit-learn"]
 
 [project.optional-dependencies]
 train = ["torch", "transformers", "sentencepiece", "protobuf", "matplotlib"]
+observatory = ["google-play-scraper", "pyarrow", "scipy", "matplotlib"]
 dev = ["pytest", "ruff"]
 
 [build-system]

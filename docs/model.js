@@ -34,10 +34,12 @@
     return u;
   }
 
+  /* TF-IDF n-gram, một lớp ẩn ReLU, ba đầu ra softmax. */
   function load(raw) {
     const vocab = new Map(raw.vocab.split("\n").map((v, i) => [v, i]));
-    const V = vocab.size, K = 6, idf = new Uint16Array(bytes(raw.idf).buffer);
-    const W = new Int8Array(bytes(raw.weights).buffer);
+    const H = raw.embScale.length, K = 6;
+    const idf = new Uint16Array(bytes(raw.idf).buffer), emb = new Int8Array(bytes(raw.emb).buffer);
+    const head = new Float32Array(bytes(raw.head).buffer);
 
     function fromTokens(toks) {
       const tf = new Map();
@@ -45,21 +47,21 @@
         const i = vocab.get(f);
         if (i !== undefined) tf.set(i, (tf.get(i) || 0) + 1);
       }
+      const h = new Float64Array(H);
       let norm = 0;
-      const x = [];
       for (const [i, c] of tf) {
         const v = (1 + Math.log(c)) * idf[i] * raw.idfScale;
-        x.push([i, v]);
         norm += v * v;
+        for (let d = 0; d < H; d++) h[d] += v * emb[i * H + d];
       }
       norm = Math.sqrt(norm) || 1;
+      for (let d = 0; d < H; d++) h[d] = Math.max(0, (h[d] / norm) * raw.embScale[d] + raw.bias[d]);
       return raw.aspects.map((_, a) => {
-        const z = raw.bias[a].slice();
-        for (let k = 0; k < K; k++) {
-          const base = (a * K + k) * V;
-          let sum = 0;
-          for (const [i, v] of x) sum += W[base + i] * v;
-          z[k] += (sum * raw.scale[a]) / norm;
+        const z = [];
+        for (let k = a * K; k < (a + 1) * K; k++) {
+          let sum = raw.headBias[k];
+          for (let d = 0; d < H; d++) sum += head[k * H + d] * h[d];
+          z.push(sum);
         }
         const m = Math.max(...z), e = z.map((q) => Math.exp(q - m)), s = e.reduce((p, q) => p + q, 0);
         return e.map((q) => q / s);

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đài quan sát app học ngoại ngữ</title>
+<meta name="description" content="Người Việt chê app học ngoại ngữ vì điều gì? Mô hình đọc 282 nghìn bình luận Google Play về 20 ứng dụng từ 2019 đến 2026.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%235b3fb5'/%3E%3Cpath d='M8 17l6 6L25 9' fill='none' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="top" aria-label="Các trang">
+    <strong>Nhóm 08, Học sâu IUH</strong>
+    <a href="index.html">Chấm điểm</a><a href="dai-quan-sat.html" aria-current="page">Đài quan sát</a><a href="index.html#mo-hinh">Mô hình</a>
+    <a data-repo href="#">Mã nguồn</a>
+  </nav>
+
+  <header class="intro">
+    <h1>Người Việt chê app học ngoại ngữ vì điều gì?</h1>
+    <p>Mô hình đã đọc <span id="total"></span> bình luận Google Play về 20 ứng dụng, từ 2019 đến cuối 2026. Mỗi ô dưới đây là một quý: càng đỏ thì càng nhiều người cho 1–2 sao.</p>
+  </header>
+
+  <main>
+  <div class="stack">
+    <div class="scroll book" tabindex="0" role="region" aria-label="Sổ điểm 20 ứng dụng theo quý"><table id="book"></table></div>
+    <div class="tools small soft">
+      <span class="ramp"><span>0%</span><i id="ramp"></i><span>40% trở lên cho 1–2 sao</span></span>
+      <span><b class="pin"></b> có đợt chê bất thường</span>
+      <span>Ô trống: dưới 20 bình luận</span>
+    </div>
+    <p class="small soft">Bấm vào tên hoặc một ô để xem chi tiết app đó. Riêng Duolingo có quá nhiều bình luận nên chỉ lấy 60.000 câu gần nhất, khoảng 13 tháng.</p>
+  </div>
+
+  <section id="app">
+    <div class="head">
+      <h2 id="app-name"></h2>
+      <p class="soft" id="app-line"></p>
+      <div class="tools">
+        <label for="pick">Ứng dụng</label><select id="pick"></select>
+        <label for="versus">So với</label><select id="versus"></select>
+      </div>
+    </div>
+    <div class="stack" style="gap:44px">
+      <div class="stack">
+        <h3 id="line-title"></h3>
+        <div class="legend" id="line-legend"></div>
+        <div id="line"></div>
+      </div>
+      <div class="two">
+        <div class="stack">
+          <h3>Bị chê vì điều gì</h3>
+          <p class="small soft">Tỷ lệ lời chê có nhắc tới từng chủ đề. Vạch đậm là mức trung bình của 20 app. Bấm để đọc bình luận.</p>
+          <div id="topics" class="stack" style="gap:2px"></div>
+        </div>
+        <div class="stack">
+          <h3 id="quote-title"></h3>
+          <div id="quotes" class="stack"></div>
+          <p class="small soft">Trích nguyên văn từ Google Play, không kèm tên người viết. Đây là ý kiến cá nhân của người dùng, dự án chưa kiểm chứng nội dung.</p>
+        </div>
+      </div>
+      <div class="stack">
+        <h3>Khen chê theo từng khía cạnh</h3>
+        <div class="legend"><span><i style="background:var(--bad)"></i>Tệ (1–2)</span><span><i style="background:var(--mid)"></i>Bình thường (3)</span><span><i style="background:var(--good)"></i>Tốt (4–5)</span></div>
+        <div class="bars" id="aspects"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="dot-che">
+    <div class="head">
+      <h2>Những đợt người dùng nổi giận</h2>
+      <p class="soft">Các tháng có tỷ lệ 1–2 sao tăng vọt so với sáu tháng trước đó, được phát hiện tự động bằng kiểm định thống kê.</p>
+    </div>
+    <div id="events"></div>
+  </section>
+
+  <section id="chu-de">
+    <div class="head">
+      <h2>Mỗi app bị chê một kiểu</h2>
+      <p class="soft"><span id="lead"></span>Mỗi ô là phần trăm lời chê có nhắc tới chủ đề đó. Một lời chê có thể thuộc nhiều chủ đề, hoặc không thuộc chủ đề nào.</p>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Bảng chủ đề theo ứng dụng"><table class="matrix" id="matrix"></table></div>
+  </section>
+
+  <section id="so-sao">
+    <div class="head">
+      <h2>Chỉ nhìn số sao sẽ bỏ sót <span id="hidden"></span> lời chê</h2>
+      <p class="soft">Nhiều người vẫn cho 4–5 sao rồi mới viết điều họ không hài lòng. Biểu đồ cho biết trong từng mức sao, bao nhiêu bình luận bị mô hình xếp là có chê.</p>
+    </div>
+    <div class="two">
+      <div class="plot" id="stars"></div>
+      <div class="stack">
+        <h3>Vì sao tin được mô hình ở đây</h3>
+        <p>Số sao do chính người viết chọn và không hề được dùng khi huấn luyện, nên đây là phép thử độc lập. Lấy ngẫu nhiên một đánh giá 4–5 sao và một đánh giá 1–2 sao, mô hình xếp đúng thứ tự <span id="auc"></span> số lần, tính trên <span id="nval"></span> bình luận mới.</p>
+        <p>Mô hình vẫn nhầm với câu đùa và lời khen nói ngược. Đọc thử 60 câu bị đánh dấu là chê trong nhóm 4–5 sao thì 53 câu đúng là phàn nàn.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><h2>Đọc số liệu này thế nào cho đúng</h2></div>
+    <ul class="notes">
+      <li>Người viết bình luận không đại diện cho mọi người dùng. Người rất hài lòng và người rất bực thường viết nhiều hơn.</li>
+      <li>Google Play có thể đã gỡ bớt bình luận cũ. Các năm đầu vì vậy có thể thiếu.</li>
+      <li>Chủ đề được nhận diện bằng từ khóa, nên có câu bị bỏ sót hoặc xếp nhầm. Danh sách từ khóa nằm trong mã nguồn để ai cũng kiểm tra được.</li>
+      <li>Một đợt chê tăng vọt chưa chắc do app tệ đi. Có đợt đến từ lời kêu gọi trên mạng xã hội.</li>
+    </ul>
+  </section>
+  </main>
+
+  <footer class="foot small">
+    <p>Nguyễn Lê Nguyên Khánh, Huỳnh Quốc Anh, Trần Quang Hưng. Giảng viên hướng dẫn: TS. Đặng Thị Phúc.</p>
+    <p class="soft">Đồ án học tập, thu thập ngày <span id="crawled"></span>. Không liên kết với các ứng dụng được nhắc tới. <a data-repo href="#">Xem mã nguồn trên GitHub</a></p>
+  </footer>
+</div>
+<div id="tip" role="presentation"></div>
+<script src="ui.js"></script>
+<script src="observatory.js"></script>
+<script src="dai-quan-sat.js"></script>
+</body>
+</html>

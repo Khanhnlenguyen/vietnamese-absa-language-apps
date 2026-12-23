@@ -10,9 +10,9 @@
 </head>
 <body>
 <div class="wrap">
-  <nav class="top" aria-label="Các phần của trang">
+  <nav class="top" aria-label="Các trang">
     <strong>Nhóm 08, Học sâu IUH</strong>
-    <a href="#thu">Chấm thử</a><a href="#lo">Chấm nhiều câu</a><a href="#du-lieu">Dữ liệu</a><a href="#mo-hinh">Mô hình</a>
+    <a href="index.html" aria-current="page">Chấm điểm</a><a href="dai-quan-sat.html">Đài quan sát</a><a href="#mo-hinh">Mô hình</a>
     <a data-repo href="#">Mã nguồn</a>
   </nav>
 
@@ -34,6 +34,12 @@
       </div>
     </div>
     <div class="grade" id="grade"></div>
+  </div>
+
+  <div class="invite">
+    <h2>Người Việt chê app học ngoại ngữ vì điều gì?</h2>
+    <p>Mô hình đã đọc 282 nghìn bình luận về 20 ứng dụng từ 2019 đến nay. Xem app nào bị chê nhiều, vì sao, và những đợt người dùng nổi giận.</p>
+    <a class="btn main" href="dai-quan-sat.html">Mở đài quan sát</a>
   </div>
 
   <section id="lo">
@@ -58,8 +64,8 @@
 
   <section id="du-lieu">
     <div class="head">
-      <h2>Người dùng khen gì, chê gì</h2>
-      <p class="soft"><span id="total"></span> bình luận Google Play về năm ứng dụng, đã gán nhãn theo ba khía cạnh.</p>
+      <h2>Bộ dữ liệu đã gán nhãn</h2>
+      <p class="soft"><span id="total"></span> bình luận về năm ứng dụng, được gán nhãn theo ba khía cạnh để dạy và kiểm tra mô hình.</p>
     </div>
     <div class="stack" style="gap:30px">
       <div class="seg" id="aspects" role="group" aria-label="Chọn khía cạnh"></div>
@@ -86,6 +92,7 @@
         <div class="tools"><h3 style="margin-right:auto">So sánh các mô hình</h3><div class="seg" id="metrics" role="group" aria-label="Chọn chỉ số"></div></div>
         <div class="plot" id="models"></div>
         <p class="small soft" id="metric-note"></p>
+        <p>Mô hình trên web là một <strong>mạng nhỏ học lại từ ViSoBERT</strong>. ViSoBERT chấm 143 nghìn bình luận chưa có nhãn, mạng nhỏ học theo những điểm đó cùng với nhãn đã gán. Kết quả ngang mô hình lớn, trong khi chỉ nặng 0,9 MB thay vì gần 400 MB.</p>
         <details><summary>Xem bảng số liệu</summary><div class="scroll" id="model-table"></div></details>
       </div>
       <div class="two">
@@ -111,6 +118,7 @@
   </footer>
 </div>
 <div id="tip" role="presentation"></div>
+<script src="ui.js"></script>
 <script src="model.js"></script>
 <script src="weights.js"></script>
 <script src="stats.js"></script>
