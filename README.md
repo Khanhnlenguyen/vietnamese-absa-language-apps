@@ -96,15 +96,10 @@ Nhãn: `1` rất tệ, `2` tệ, `3` bình thường, `4` tốt, `5` rất tốt
 
 ## Cách hoạt động
 
-```mermaid
-flowchart LR
-    A["Bình luận"] --> B["Chuẩn hóa<br/>teencode, emoji, chữ kéo dài"]
-    B --> C["TF-IDF<br/>cụm 1–3 từ và 2–4 ký tự"]
-    C --> D["Bài học"]
-    C --> E["Ứng dụng"]
-    C --> F["Chi phí"]
-    D & E & F --> G["Không nhắc tới<br/>hoặc điểm 1–5"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/review-scorer-pipeline-dark.svg">
+  <img src="reports/figures/review-scorer-pipeline.svg" alt="Bình luận được chuẩn hóa, chuyển thành TF-IDF rồi ba bộ phân loại chấm bài học, ứng dụng và chi phí" width="100%">
+</picture>
 
 - **Chia tập theo nội dung.** Mọi bình luận giống nhau sau chuẩn hóa nằm chung một tập (70% huấn luyện, 10% validation, 20% kiểm tra, tính theo số nội dung).
 - **Giữ lại chữ "hay".** Bản đầu coi "hay" là stopword và xóa nó, trong khi đây là từ khen phổ biến nhất, có trong 5.618 bình luận.
