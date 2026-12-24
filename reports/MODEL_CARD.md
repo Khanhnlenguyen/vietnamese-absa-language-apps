@@ -52,7 +52,7 @@ Các quyết định dựa trên tập validation, không dựa trên tập test
 
 ## Đã thử nhưng không dùng
 
-Bản 5.0 thử thêm năm hướng để tăng độ chính xác. Không hướng nào hơn rõ ràng, nên trang web giữ nguyên mô hình cũ.
+Bản 5.0 thử thêm sáu hướng để tăng độ chính xác. Không hướng nào hơn rõ ràng, nên trang web giữ nguyên mô hình cũ.
 
 | Hướng thử | Kết quả trên validation (F1, 3 mức) | Vì sao không dùng |
 |---|---|---|
@@ -61,6 +61,7 @@ Bản 5.0 thử thêm năm hướng để tăng độ chính xác. Không hướ
 | Chỉnh ngưỡng từng mức điểm | 75,0 xuống 74,2 khi đo chéo | Chỉnh theo nhiễu của tập validation |
 | Tách câu theo vế rồi gộp điểm | 74,5–75,1, bản gốc 75,0 | Câu có "nhưng" cũng không khá hơn |
 | Dùng số sao thật để sửa nhãn mềm | 74,1, không đổi | AUC trên 20% bình luận giữ riêng tăng từ 0,938 lên 0,941, nhưng đổi lại số sao không còn là phép kiểm chứng độc lập |
+| Coi là có nhắc tới khi xác suất trên 50% | F1 phát hiện bài học 93,7 lên 95,1, ứng dụng 85,5 lên 89,5 | Con số tăng nhưng không tốt hơn: trả lời "có" cho mọi câu cũng đạt 93,5 và 89,5. Độ chính xác cân bằng của phần ứng dụng trên tập kiểm tra giảm từ 59,5 xuống 52,3. Trang web chỉ dùng quy tắc này để ghi chú "có thể nhắc tới" |
 
 Mốc 74,1 là mô hình đang dùng; mốc 75,0 là bản 32 nút, dùng làm điểm xuất phát cho hai hướng chỉnh ngưỡng và tách vế. Mọi chênh lệch đều nằm trong sai số của tập validation (khoảng ±1,5 điểm). Muốn tiến thêm thì cần nhãn nhất quán hơn, không phải mô hình lớn hơn. Hướng đầu tiên có trong `scripts/distill.py`, các hướng còn lại là thử nghiệm nhanh, không kèm mã.
 
@@ -93,4 +94,4 @@ Không phù hợp để quyết định dựa trên một bình luận riêng l�
 - Câu vừa khen vừa chê (có "nhưng", "tuy") và câu dài trên 25 từ dễ sai hơn hẳn.
 - Nhầm với câu đùa, lời khen nói ngược ("không có app này chắc rớt") và câu không liên quan tới app.
 - Ít gặp lời khen về chi phí khi học (237 mẫu), nên phần này kém tin cậy nhất.
-- Khi bình luận không nhắc rõ khía cạnh nào, mô hình thường vẫn chấm phần ứng dụng.
+- Phần ứng dụng: khi bình luận không nhắc tới, mô hình vẫn chấm điểm trong khoảng 7 trên 10 trường hợp. F1 phát hiện của phần này nhìn cao chủ yếu vì đa số bình luận có nhắc tới ứng dụng.

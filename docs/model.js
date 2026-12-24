@@ -78,9 +78,10 @@
       return {
         known: toks.length > 0,
         aspects: raw.aspects.map((name, a) => {
-          const p = proba[a], best = p.indexOf(Math.max(...p)), five = p.slice(1);
+          const p = proba[a], five = p.slice(1), known = toks.length > 0, mentioned = known && p[0] < Math.max(...five);
           return {
-            name, proba: p, mentioned: toks.length > 0 && best > 0,
+            name, proba: p, mentioned,
+            maybe: known && !mentioned && p[0] < 0.5, // khả năng có nhắc tới quá nửa, nhưng chia nhỏ cho năm mức điểm
             score: five.indexOf(Math.max(...five)) + 1, expected: expected(p),
           };
         }),

@@ -50,9 +50,10 @@
       lastMark[a.name] = a.mentioned ? a.score : 0;
       const mark = a.mentioned
         ? el("div", { class: `mark ${tone(a.score)}${fresh ? " fresh" : ""}`, role: "img", "aria-label": `${a.score} điểm` }, digit(a.score, i * 180))
-        : el("div", { class: "mark none", role: "img", "aria-label": "không có điểm" }, "–");
+        : el("div", { class: "mark none", role: "img", "aria-label": a.maybe ? "không chắc" : "không có điểm" }, a.maybe ? "?" : "–");
       const note = el("div", { class: "note" }, el("b", {}, VI[a.name]));
       if (a.mentioned) note.append(el("span", { class: "hand " + tone(a.score) }, WORD[a.score]), dist(a.proba));
+      else if (a.maybe) note.append(el("span", { class: "small soft" }, `Có thể nhắc tới, nghiêng về ${a.score} điểm`), dist(a.proba));
       else note.append(el("span", { class: "small soft" }, "Không nhắc tới"));
       return el("button", { class: "row", type: "button", "aria-pressed": String(i === chosen), onclick: () => { chosen = i; picked = true; grade(); } }, mark, note);
     });

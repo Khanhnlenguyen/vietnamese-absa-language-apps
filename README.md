@@ -1,8 +1,11 @@
 <div align="center">
 
-# Đài quan sát app học ngoại ngữ
-
-**AI đọc 623.000 bình luận tiếng Việt để trả lời: người học khen gì, chê gì, và từ khi nào**
+<h1>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/cover-dark.svg">
+  <img src="reports/figures/cover.svg" alt="Đài quan sát app học ngoại ngữ: AI đọc 623.000 bình luận tiếng Việt để biết người học khen gì, chê gì, và từ khi nào" width="100%">
+</picture>
+</h1>
 
 Tiếng Việt · [English](README.en.md)
 
@@ -15,20 +18,32 @@ Tiếng Việt · [English](README.en.md)
 
 [Phát hiện](#phát-hiện-chính) · [Kết quả mô hình](#kết-quả-mô-hình) · [Cách hoạt động](#cách-hoạt-động) · [Dữ liệu](#dữ-liệu) · [Cài đặt](#cài-đặt) · [Hạn chế](#hạn-chế)
 
-<a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html#co-may"><img src="assets/time-machine.gif" width="860" alt="Hai mươi app chuyển động từ 2019 đến 2026, trôi dần về phía nhiều người nhắc tới tiền và nhiều đánh giá 1–2 sao"></a>
-
-<sub>Cỗ máy thời gian: mỗi vòng tròn là một app, càng sang phải càng nhiều người nhắc tới tiền, càng lên cao càng nhiều đánh giá 1–2 sao.</sub>
-
 </div>
 
 Số sao trên Google Play không cho biết người dùng đang nói về **bài học**, **ứng dụng** hay **giá tiền**. Dự án này huấn luyện mô hình đọc bình luận tiếng Việt, kể cả teencode và emoji, rồi dùng nó để theo dõi 20 app học ngoại ngữ từ 2019 đến 2026.
 
-| Trang | Làm được gì |
-|---|---|
-| [**Chấm điểm**](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/) | Gõ một câu hoặc mở tệp CSV, nhận điểm 1–5 cho từng khía cạnh. Bút đỏ gạch chân từ kéo điểm xuống, bấm vào một từ để gạch bỏ và xem điểm đổi ra sao |
-| [**Đài quan sát**](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html) | Cỗ máy thời gian, sổ điểm theo quý, chủ đề bị chê, các đợt người dùng nổi giận, so sánh hai app, tải số liệu CSV |
-| [**Học bạ**](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/hoc-ba.html) | Điểm ba môn của từng app qua tám năm, xếp loại, lời phê, tải về thành ảnh |
-| [**Đố vui**](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/do-vui.html) | Đọc bình luận thật, đoán người viết cho mấy sao và thi với AI |
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/"><img src="assets/demo-score.gif" width="100%" alt="Gõ một bình luận, ba điểm được viết ra, rồi gạch bớt từ để điểm thay đổi"></a>
+<b><a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/">Chấm điểm</a></b><br>Gõ một câu hoặc mở tệp CSV. Bút đỏ gạch chân từ kéo điểm xuống, bấm vào một từ để gạch bỏ và xem điểm đổi ra sao.
+</td>
+<td width="50%" valign="top">
+<a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html"><img src="assets/time-machine.gif" width="100%" alt="Hai mươi vòng tròn chuyển động từ 2019 đến 2026, trôi dần lên góc phải"></a>
+<b><a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html">Đài quan sát</a></b><br>Cỗ máy thời gian của 20 app: càng sang phải càng nhiều người nhắc tới tiền, càng lên cao càng nhiều đánh giá 1–2 sao.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/hoc-ba.html"><img src="assets/demo-report-card.gif" width="100%" alt="Lật học bạ của Duolingo, Cake và HelloTalk"></a>
+<b><a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/hoc-ba.html">Học bạ</a></b><br>Điểm ba môn của từng app qua tám năm, xếp loại, lời phê, tải về thành ảnh.
+</td>
+<td width="50%" valign="top">
+<a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/do-vui.html"><img src="assets/demo-quiz.gif" width="100%" alt="Đoán số sao của một bình luận rồi so với AI"></a>
+<b><a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/do-vui.html">Đố vui</a></b><br>Đọc bình luận thật, đoán người viết cho mấy sao và thi với AI.
+</td>
+</tr>
+</table>
 
 **Chạy tại chỗ:** mô hình 0,9 MB chạy ngay trong trình duyệt, không cần máy chủ, không gửi bình luận đi đâu, mất mạng vẫn dùng được.
 
@@ -40,10 +55,10 @@ Ví dụ mô hình chấm:
 | *app lag, ko vào đc* | – | 1 | – |
 | *hoc rat vui, de hieu nhung quang cao nhieu qua* | 4 | 3 | 2 |
 
-<img src="assets/web-demo.png" width="860" alt="Trang chấm điểm: ba điểm viết tay, lời phê bút đỏ và các từ được gạch chân">
-
 <details>
-<summary><b>Ảnh trang học bạ, đố vui và đài quan sát</b></summary>
+<summary><b>Ảnh chụp rõ nét từng trang</b></summary>
+
+<img src="assets/web-demo.png" width="860" alt="Trang chấm điểm: ba điểm viết tay, lời phê bút đỏ và các từ được gạch chân">
 
 <img src="assets/report-card-demo.png" width="860" alt="Học bạ của Duolingo với điểm ba môn từ 2019 đến 2026">
 
@@ -57,11 +72,22 @@ Ví dụ mô hình chấm:
 
 **1. Phải trả tiền và lỗi là hai lý do bị chê nhiều nhất.** Trong 20 app, chuyện trả tiền đứng đầu ở 9 app, lỗi và lag đứng đầu ở 8 app.
 
+![Mỗi app bị chê vì chuyện gì](reports/figures/complaint_topics.png)
+
 **2. Người dùng nói về tiền nhiều hơn và khó tính hơn.** Trung bình của 14 app có mặt từ năm 2019, tỷ lệ bình luận nhắc tới chi phí tăng từ 5% lên 15%, tỷ lệ cho 1–2 sao tăng từ 5% lên 17%. Trong học bạ, 13/20 app bị hạ một bậc xếp loại chỉ vì môn Chi phí.
+
+![Điểm ba môn của 20 app](reports/figures/report_cards.png)
 
 **3. Một bản cập nhật có thể làm mất lòng người dùng chỉ trong một tháng.** Tháng 8/2022, tỷ lệ 1–2 sao của Quizlet nhảy từ 4% lên 72%, kèm hàng loạt yêu cầu trả lại bản cũ. Tháng 10/2025, Duolingo đổi trái tim thành năng lượng, và 39% đánh giá thấp trong tháng nhắc tới chuyện này.
 
+![Mười lăm đợt người dùng nổi giận](reports/figures/event_timeline.png)
+
+<details>
+<summary><b>Nhìn gần đợt của Quizlet</b></summary>
+
 ![Quizlet tháng 8/2022](reports/figures/event_quizlet.png)
+
+</details>
 
 **4. Chỉ nhìn số sao sẽ bỏ sót khoảng 3/10 lời chê.** Nhiều người vẫn cho 4–5 sao rồi mới viết điều họ không hài lòng.
 
@@ -138,12 +164,12 @@ Nhãn trong dữ liệu không hoàn toàn nhất quán. Với những câu lặ
   <img src="reports/figures/system-overview.svg" alt="Bình luận đã gán nhãn dạy ViSoBERT. ViSoBERT chấm 623.000 bình luận mới, kết quả dùng để dạy mô hình nhỏ chạy trên web và để tổng hợp thành đài quan sát" width="100%">
 </picture>
 
-Khi bạn gõ một bình luận trên web, nó đi qua các bước sau:
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="reports/figures/review-scorer-pipeline-dark.svg">
-  <img src="reports/figures/review-scorer-pipeline.svg" alt="Bình luận được chuẩn hóa, chuyển thành TF-IDF rồi ba bộ phân loại chấm bài học, ứng dụng và chi phí" width="100%">
+  <img src="reports/figures/review-scorer-pipeline.svg" alt="Một bình luận đi qua năm bước: gõ, chuẩn hóa, tách cụm, 24 nơron, ra điểm cho bài học, ứng dụng và chi phí" width="100%">
 </picture>
+
+Cả hai hình đều vẽ từ số liệu thật: số bình luận từng tháng, màu của từng app, độ chú ý giữa các từ trong ViSoBERT, nơron và xác suất của đúng câu ví dụ. Hình được tạo bằng [`scripts/make_diagrams.py`](scripts/make_diagrams.py), chạy lại là có hình mới theo dữ liệu mới.
 
 - **Chia tập theo nội dung.** Mọi bình luận giống nhau sau chuẩn hóa nằm chung một tập (70% huấn luyện, 10% validation, 20% kiểm tra, tính theo số nội dung).
 - **Giữ lại chữ "hay".** Bản đầu coi "hay" là stopword và xóa nó, trong khi đây là từ khen phổ biến nhất, có trong 5.618 bình luận.
@@ -220,6 +246,7 @@ python scripts/analyze_errors.py
 python scripts/export_web.py
 python scripts/build_quiz.py                                   # bộ câu đố đoán số sao
 python scripts/make_figures.py
+python scripts/make_diagrams.py                                # bìa và sơ đồ SVG có chuyển động
 pytest                                                         # cần thêm Node.js để đối chiếu với web
 ```
 

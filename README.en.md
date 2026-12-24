@@ -1,8 +1,11 @@
 <div align="center">
 
-# Language App Observatory
-
-**What Vietnamese learners praise and complain about in 20 language apps, read from 623,000 Google Play reviews**
+<h1>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/cover.en-dark.svg">
+  <img src="reports/figures/cover.en.svg" alt="Language App Observatory: what Vietnamese learners praise and complain about in 20 language apps, read from 623,000 Google Play reviews" width="100%">
+</picture>
+</h1>
 
 [Tiếng Việt](README.md) · English
 
@@ -13,22 +16,34 @@
 
 ### [Score a review](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/) · [Observatory](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html) · [Report cards](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/hoc-ba.html) · [Quiz](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/do-vui.html)
 
-<a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html#co-may"><img src="assets/time-machine.gif" width="860" alt="Twenty apps moving from 2019 to 2026 towards more talk of cost and more low ratings"></a>
-
-<sub>Each circle is an app. Further right: more reviews mention cost. Higher up: more 1–2 star ratings.</sub>
-
 </div>
 
 A star rating does not say whether a user is talking about the **lessons**, the **app** or the **price**. This project trains models that read Vietnamese reviews, slang and emoji included, score each of the three aspects from 1 to 5, and track 20 language apps from 2019 to 2026. The websites are in Vietnamese.
 
 It started as a Deep Learning course project at the Industrial University of Ho Chi Minh City.
 
-| Page | What it does |
-|---|---|
-| **Score a review** | Type a review or open a CSV and get a 1–5 score per aspect. A red pen underlines the words that pull a score down; click a word to strike it out and watch the score change |
-| **Observatory** | A time machine of 20 apps, quarterly ratings, complaint topics, review storms, side-by-side comparison, CSV export |
-| **Report cards** | Each app graded on lessons, app and cost over eight years, with an overall grade and a downloadable image |
-| **Quiz** | Read a real review, guess its star rating, and play against the model |
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/"><img src="assets/demo-score.gif" width="100%" alt="Typing a review, seeing three handwritten scores, then striking out words"></a>
+<b><a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/">Score a review</a></b><br>Type a review or open a CSV and get a 1–5 score per aspect. A red pen underlines the words that pull a score down; click a word to strike it out.
+</td>
+<td width="50%" valign="top">
+<a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html"><img src="assets/time-machine.gif" width="100%" alt="Twenty circles drifting towards the top right between 2019 and 2026"></a>
+<b><a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html">Observatory</a></b><br>A time machine of 20 apps. Further right: more reviews mention cost. Higher up: more 1–2 star ratings. Also complaint topics, review storms and CSV export.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/hoc-ba.html"><img src="assets/demo-report-card.gif" width="100%" alt="Turning the report cards of Duolingo, Cake and HelloTalk"></a>
+<b><a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/hoc-ba.html">Report cards</a></b><br>Each app graded on lessons, app and cost over eight years, with an overall grade and a downloadable image.
+</td>
+<td width="50%" valign="top">
+<a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/do-vui.html"><img src="assets/demo-quiz.gif" width="100%" alt="Guessing the star rating of a review and comparing with the model"></a>
+<b><a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/do-vui.html">Quiz</a></b><br>Read a real review, guess its star rating, and play against the model.
+</td>
+</tr>
+</table>
 
 ## Highlights
 
@@ -65,9 +80,16 @@ Labels are the ceiling here: identical reviews received the same label only 72% 
 ## How it works
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/system-overview-dark.svg">
-  <img src="reports/figures/system-overview.svg" alt="Labelled reviews train ViSoBERT, which scores new reviews. Its scores teach a small web model and feed the observatory" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/system-overview.en-dark.svg">
+  <img src="reports/figures/system-overview.en.svg" alt="Labelled reviews train ViSoBERT, which scores new reviews. Its scores teach a small web model and feed the observatory" width="100%">
 </picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/review-scorer-pipeline.en-dark.svg">
+  <img src="reports/figures/review-scorer-pipeline.en.svg" alt="A review goes through five steps: typing, normalising, splitting, 24 neurons, and scores for lessons, app and cost" width="100%">
+</picture>
+
+Both figures are drawn from real values: monthly review counts, app colours, ViSoBERT attention between words, and the neurons and probabilities of the sample sentence.
 
 1. Reviews are normalised (slang, emoji, stretched letters) and split so that identical texts stay in one set.
 2. ViSoBERT learns three aspects jointly, each with six classes: not mentioned, or a score from 1 to 5.

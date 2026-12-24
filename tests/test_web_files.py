@@ -75,3 +75,23 @@ def test_pages_link_to_each_other():
         assert nav.count("aria-current") == 1
         for src in re.findall(r'(?:src|href)="([\w./-]+\.(?:js|css|png|svg|woff2|webmanifest))"', html):
             assert (WEB_DIR / src).exists(), f"{page}: thiếu {src}"
+
+
+@pytest.mark.parametrize("name", ["README.md", "README.en.md", "reports/MODEL_CARD.md", "reports/DATA_CARD.md"])
+def test_documents_point_to_real_files(name):
+    text = (ROOT / name).read_text(encoding="utf-8")
+    links = re.findall(r'\]\(([^)\s]+)\)|(?:src|srcset)="([^"]+)"', text)
+    local = [a or b for a, b in links if not re.match(r"https?:|#", a or b)]
+    assert local
+    for link in local:
+        assert ((ROOT / name).parent / link.split("#")[0]).exists(), link
+
+
+def test_diagrams_are_well_formed_and_script_free():
+    from xml.etree import ElementTree
+
+    files = [f"{n}{lang}{theme}.svg" for n in ("cover", "system-overview", "review-scorer-pipeline") for lang in ("", ".en") for theme in ("", "-dark")]
+    for name in files:
+        svg = (ROOT / "reports/figures" / name).read_text(encoding="utf-8")
+        ElementTree.fromstring(svg)
+        assert "<script" not in svg and not re.search(r'(?:href|src)="(?!#)', svg), f"{name} gọi tới tệp ngoài"

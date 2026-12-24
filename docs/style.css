@@ -19,6 +19,7 @@
   --good-text:#b9abf7;--bad-text:#f38d9b;--fill:#263a34;
 }}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{background:var(--page);scroll-behavior:smooth;scroll-padding-top:1rem}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::view-transition-old(root),::view-transition-new(root){transition:none!important;animation:none!important}}
 body{margin:0;background:var(--page);color:var(--ink);font:400 1rem/1.6 Lexend,system-ui,sans-serif;-webkit-text-size-adjust:100%}

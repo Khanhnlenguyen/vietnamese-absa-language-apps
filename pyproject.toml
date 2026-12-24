@@ -6,8 +6,8 @@ requires-python = ">=3.10"
 dependencies = ["numpy", "pandas", "scikit-learn"]
 
 [project.optional-dependencies]
-train = ["torch", "transformers", "sentencepiece", "protobuf", "matplotlib"]
-observatory = ["google-play-scraper", "pyarrow", "scipy", "matplotlib"]
+train = ["torch", "transformers", "sentencepiece", "protobuf", "matplotlib", "fonttools", "brotli"]
+observatory = ["google-play-scraper", "pyarrow", "scipy", "matplotlib", "fonttools", "brotli"]
 dev = ["pytest", "ruff"]
 
 [build-system]

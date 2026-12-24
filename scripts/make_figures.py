@@ -2,22 +2,48 @@
 
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib import font_manager
 from matplotlib.colors import LinearSegmentedColormap
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from absa.config import APP_NAMES, ASPECT_VI, ASPECTS, FIGURE_DIR, REPORT_DIR  # noqa: E402
+from absa.config import APP_NAMES, ASPECT_VI, ASPECTS, FIGURE_DIR, REPORT_DIR, WEB_DIR  # noqa: E402
 from absa.data import load_labeled, split_by_text  # noqa: E402
+
+
+def web_fonts():
+    """Dùng phông Lexend của trang web. Matplotlib không đọc được woff2 nên phải đổi sang ttf tạm."""
+    try:
+        from fontTools.ttLib import TTFont
+        from fontTools.varLib import instancer
+
+        folder = Path(tempfile.gettempdir()) / "absa-fonts"
+        folder.mkdir(exist_ok=True)
+        for part, family in (("latin", "Lexend"), ("vietnamese", "Lexend Viet")):
+            for weight, style, axis in ((400, "Regular", 400), (700, "Bold", 620)):
+                font = instancer.instantiateVariableFont(TTFont(WEB_DIR / f"fonts/lexend-{part}-wght-normal.woff2"), {"wght": axis})
+                font["name"].names = []
+                for i, text in ((1, family), (2, style), (4, f"{family} {style}"), (6, f"{family.replace(' ', '')}-{style}")):
+                    font["name"].setName(text, i, 3, 1, 0x409)
+                    font["name"].setName(text, i, 1, 0, 0)
+                font["OS/2"].usWeightClass, font["head"].macStyle, font.flavor = weight, int(weight == 700), None
+                font.save(folder / f"{part}{weight}.ttf")
+                font_manager.fontManager.addfont(folder / f"{part}{weight}.ttf")
+        return ["Lexend", "Lexend Viet", "DejaVu Sans"]
+    except ImportError:  # thiếu brotli hoặc fonttools thì dùng phông mặc định
+        return ["DejaVu Sans"]
+
 
 INK, SOFT, LINE = "#2c2060", "#625b85", "#d9dcf0"
 BAD, BAD2, MID, GOOD2, GOOD = "#c22f45", "#e59aa6", "#c9cad6", "#a897de", "#5b3fb5"
 LEVEL = [BAD, BAD2, MID, GOOD2, GOOD]
 plt.rcParams.update({
-    "font.family": "DejaVu Sans", "font.size": 10.5, "text.color": INK, "axes.labelcolor": SOFT,
+    "font.family": web_fonts(), "font.size": 10.5, "text.color": INK, "axes.labelcolor": SOFT,
     "xtick.color": SOFT, "ytick.color": INK, "axes.edgecolor": LINE, "axes.spines.top": False,
     "axes.spines.right": False, "axes.titlesize": 11.5, "axes.titleweight": "bold", "axes.titlelocation": "left",
     "axes.titlecolor": INK, "figure.dpi": 160, "savefig.bbox": "tight", "savefig.pad_inches": 0.25,
@@ -225,6 +251,93 @@ def biggest_event(obs):
     save(fig, "event_quizlet")
 
 
+def complaint_topics(obs):
+    """Mỗi cột là một app, ô khoanh viền là lý do bị chê nhiều nhất của app đó."""
+    topics, apps = obs["topics"], sorted(obs["apps"].values(), key=lambda a: sum(a["low"]) / a["n"], reverse=True)
+    share = np.array([[sum(a["topics"][t]) / sum(a["bad"]) for a in apps] for t in topics])
+    order = np.argsort(-share.mean(1))
+    share, names = share[order], [list(topics.values())[i] for i in order]
+    top = share.argmax(0)
+    cmap = LinearSegmentedColormap.from_list("red", ["#f8f7fc", BAD2, BAD])
+    fig, ax = plt.subplots(figsize=(12, 5.4), layout="constrained")
+    ax.pcolormesh(share, cmap=cmap, vmin=0, vmax=0.4, edgecolors="white", linewidth=2)
+    for c in range(len(apps)):
+        for r in range(len(names)):
+            if share[r, c] >= 0.08 or r == top[c]:
+                ax.text(c + 0.5, r + 0.5, f"{share[r, c]:.0%}", ha="center", va="center", fontsize=9,
+                        color="white" if share[r, c] > 0.27 else INK, fontweight="bold" if r == top[c] else "normal")
+        ax.add_patch(plt.Rectangle((c + 0.06, top[c] + 0.06), 0.88, 0.88, fill=False, ec=INK, lw=1.8))
+    ax.invert_yaxis()
+    ax.set(yticks=np.arange(len(names)) + 0.5, yticklabels=names, xticks=np.arange(len(apps)) + 0.5)
+    ax.set_xticklabels([a["name"] for a in apps], rotation=38, ha="right", rotation_mode="anchor")
+    ax.spines[:].set_visible(False)
+    ax.tick_params(length=0)
+    n = np.bincount(top, minlength=len(names))
+    a, b = np.argsort(-n)[:2]
+    fig.suptitle(f"“{names[a]}” là lý do bị chê nhiều nhất ở {n[a]} app, “{names[b]}” ở {n[b]} app", x=0.01, ha="left", fontweight="bold", fontsize=13)
+    save(fig, "complaint_topics")
+
+
+def report_cards(obs):
+    """Điểm ba môn của từng app trên thang 10, cùng cách tính với trang học bạ."""
+    apps = sorted(obs["apps"].values(), key=lambda a: sum(a["grade"][k][8][0] for k in ASPECTS))
+    fig, ax = plt.subplots(figsize=(11, 6.4), layout="constrained")
+    ax.axvspan(2, 5, color="#fbeef0", zorder=0)
+    ax.text(4.94, len(apps) - 0.35, "dưới trung bình", ha="right", fontsize=9.5, color=BAD)
+    for y, a in enumerate(apps):
+        v = [a["grade"][k][8][0] * 2 for k in ASPECTS]
+        ax.plot([min(v), max(v)], [y, y], color=MID, lw=2, zorder=1)
+        for x, color in zip(v, (GOOD, INK, BAD)):
+            ax.scatter(x, y, s=85, color=color, ec="white", lw=1.4, zorder=2)
+        ax.text(v[2] - 0.13, y, vn(v[2]), ha="right", va="center", fontsize=9.5, color=BAD, fontweight="bold")
+    handles = [plt.Line2D([], [], marker="o", ls="", ms=8, color=c) for c in (GOOD, INK, BAD)]
+    fig.legend(handles, [ASPECT_VI[a] for a in ASPECTS], loc="outside lower left", ncols=3, frameon=False)
+    ax.set(xlim=(2.8, 9.4), ylim=(-0.7, len(apps) + 0.1), yticks=range(len(apps)), yticklabels=[a["name"] for a in apps], xticks=range(3, 10))
+    ax.grid(axis="x", color=LINE, lw=0.8)
+    ax.set_axisbelow(True)
+    ax.spines[["left", "bottom"]].set_visible(False)
+    ax.tick_params(length=0)
+    low = sum(round(a["grade"]["Cost"][8][0] * 2 + 1e-9, 1) < 5 for a in apps)
+    fig.suptitle(f"Học bạ cả lớp: {low} trên {len(apps)} app dưới 5 điểm môn Chi phí", x=0.01, ha="left", fontweight="bold", fontsize=13)
+    save(fig, "report_cards")
+
+
+EVENT_LABEL = {  # lý do đọc được trong chính các bình luận của tháng đó; vị trí nhãn để không đè nhau
+    ("com.quizlet.quizletandroid", "2022-08"): ("chế độ học quen thuộc chuyển sang trả phí", 10, 0),
+    ("com.duolingo", "2022-04"): ("trào lưu chú cú", 0, 34),
+    ("com.duolingo", "2022-11"): ("giao diện mới", 9, 0),
+    ("com.duolingo", "2025-10"): ("trái tim đổi thành năng lượng", 9, 0),
+    ("me.mycake", "2021-08"): ("ra Cake Plus", 8, -9),
+    ("com.lingodeer", "2021-04"): ("65 đánh giá thấp trong một ngày", -9, 5),
+    ("com.earlystart.android.monkeyjunior", "2021-10"): ("phiên bản 3.0", -9, 3),
+}
+
+
+def event_timeline(obs):
+    fig, ax = plt.subplots(figsize=(13, 5), layout="constrained")
+    for e in obs["events"]:
+        x, name = obs["months"].index(e["month"]), obs["apps"][e["app"]]["name"]
+        note = EVENT_LABEL.get((e["app"], e["month"]))
+        color = BAD if note else BAD2
+        ax.plot([x, x], [e["before"], e["after"]], color=color, lw=2.2, solid_capstyle="round")
+        ax.scatter(x, e["before"], s=26, color="white", ec=color, lw=1.6, zorder=3)
+        ax.scatter(x, e["after"], s=40 + e["low"] * 0.32, color=color, ec="white", lw=1.4, zorder=3)
+        if note:
+            text, dx, dy = note
+            side = "left" if dx > 0 else "right" if dx else "center"
+            dx += np.sign(dx) * (8 if e["low"] > 500 else 0)
+            for words, down, style in ((name, 5, dict(fontweight="bold", fontsize=10)), (text, -8, dict(fontsize=9, color=SOFT))):
+                ax.annotate(words, (x, e["after"]), xytext=(dx, dy + down), textcoords="offset points", ha=side, va="center", **style)
+    ax.set(xlim=(-2.5, len(obs["months"]) + 8), ylim=(0, 0.8), xticks=range(0, len(obs["months"]), 12), xticklabels=[m[:4] for m in obs["months"][::12]], yticks=[0, 0.2, 0.4, 0.6, 0.8])
+    ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
+    ax.grid(axis="y", color=LINE, lw=0.8)
+    ax.set_axisbelow(True)
+    ax.spines["left"].set_visible(False)
+    ax.tick_params(length=0)
+    fig.suptitle(f"{len(obs['events'])} đợt người dùng nổi giận: tỷ lệ 1–2 sao trước đó (vòng rỗng) và trong tháng (chấm đặc)", x=0.01, ha="left", fontweight="bold", fontsize=13)
+    save(fig, "event_timeline")
+
+
 def hidden_complaints(obs):
     v = obs["validation"]
     fig, ax = plt.subplots(figsize=(8.6, 2.9), layout="constrained")
@@ -290,4 +403,7 @@ if __name__ == "__main__":
         observatory_heatmap(obs)
         biggest_event(obs)
         hidden_complaints(obs)
+        complaint_topics(obs)
+        report_cards(obs)
+        event_timeline(obs)
     print("Đã vẽ:", *sorted(p.name for p in FIGURE_DIR.glob("*.png")))
