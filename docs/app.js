@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const { $, el, svg, num, pct, hint, segment, saveCSV } = UI;
+  const { $, el, svg, num, pct, hint, segment, saveCSV, digit, stroke, write, TERM } = UI;
   const S = globalThis.ABSA_STATS, model = ABSA.load(globalThis.ABSA_WEIGHTS);
   const ASPECTS = ["Lesson_Quality", "App_Performance", "Cost"];
   const VI = S.aspectVi;
@@ -14,11 +14,24 @@
     ["Teencode", "app xịn vcl, hc từ vựng dễ nhớ, ko tốn tiền lun 😍"],
     ["Lấp lửng", "cũng tạm, học được vài từ rồi chán"],
   ];
-  let chosen = 0, picked = false;
-  const input = $("text");
-  SAMPLES.forEach(([name, text]) =>
-    $("samples").append(el("button", { class: "btn small", type: "button", onclick: () => { input.value = text; picked = false; grade(); } }, name))
-  );
+  const TOPICS = globalThis.TOPICS || {}, topicsOf = ABSA.topicRules(TOPICS);
+  let chosen = 0, picked = false, cut = new Set(), actual = "";
+  const input = $("text"), lastMark = {};
+  function setText(text, note = "") {
+    input.value = text; picked = false; cut = new Set(); actual = note;
+    grade();
+  }
+  SAMPLES.forEach(([name, text]) => $("samples").append(el("button", { class: "btn small", type: "button", onclick: () => setText(text) }, name)));
+
+  /* Bốc một bình luận thật. Kho câu chỉ được tải khi cần. */
+  let store;
+  const loadStore = () => (store ||= new Promise((ok, fail) => document.head.append(el("script", { src: "quiz.js", onload: () => ok(globalThis.QUIZ), onerror: fail }))));
+  $("samples").append(el("button", { class: "btn small", type: "button", onclick: async () => {
+    try {
+      const Q = await loadStore(), [text, stars, app] = Q.items[Math.floor(Math.random() * Q.items.length)];
+      setText(text, `Bình luận thật về ${Q.apps[app]}. Người viết cho ${stars} sao.`);
+    } catch (_) { store = undefined; $("actual").textContent = "Chưa tải được kho bình luận. Kiểm tra mạng rồi thử lại."; }
+  } }, "Bốc một câu thật"));
 
   function dist(p) {
     const sum = 1 - p[0] || 1, box = el("div", { class: "dist", role: "img" });
@@ -29,46 +42,100 @@
   }
 
   function grade() {
-    const text = input.value, res = model.predict(text), box = $("grade");
+    const text = input.value, res = model.predict(text, cut), box = $("grade");
     if (!picked) chosen = Math.max(0, res.aspects.findIndex((a) => a.mentioned));
-    box.replaceChildren(el("header", {}, el("div", {}, "Điểm"), el("div", {}, "Nhận xét")));
-    res.aspects.forEach((a, i) => {
+    const head = el("header", {}, el("div", {}, "Điểm"), el("div", {}, "Nhận xét"));
+    const rows = res.aspects.map((a, i) => {
+      const fresh = lastMark[a.name] !== (a.mentioned ? a.score : 0);
+      lastMark[a.name] = a.mentioned ? a.score : 0;
       const mark = a.mentioned
-        ? el("div", { class: "mark " + tone(a.score) }, String(a.score))
-        : el("div", { class: "mark none", "aria-label": "không nhắc tới" }, "–");
+        ? el("div", { class: `mark ${tone(a.score)}${fresh ? " fresh" : ""}`, role: "img", "aria-label": `${a.score} điểm` }, digit(a.score, i * 180))
+        : el("div", { class: "mark none", role: "img", "aria-label": "không có điểm" }, "–");
       const note = el("div", { class: "note" }, el("b", {}, VI[a.name]));
       if (a.mentioned) note.append(el("span", { class: "hand " + tone(a.score) }, WORD[a.score]), dist(a.proba));
       else note.append(el("span", { class: "small soft" }, "Không nhắc tới"));
-      box.append(el("button", { class: "row", type: "button", "aria-pressed": String(i === chosen), onclick: () => { chosen = i; picked = true; grade(); } }, mark, note));
+      return el("button", { class: "row", type: "button", "aria-pressed": String(i === chosen), onclick: () => { chosen = i; picked = true; grade(); } }, mark, note);
     });
-    box.append(el("footer", { class: "small soft" }, res.known ? "Dải màu là mức chắc chắn cho từng điểm từ 1 đến 5. Bấm vào một dòng để xem từ nào quyết định điểm đó." : "Nhập bình luận để chấm điểm."));
+    const foot = $("remark-row") || el("footer", { id: "remark-row" }, el("b", { class: "small" }, "Lời phê"), el("p", { id: "remark", class: "remark", "aria-live": "polite" }));
+    box.replaceChildren(head, ...rows, foot);
+    const complaint = res.aspects.some((a) => a.mentioned && a.score <= 2), kept = cut.size ? model.segment(text).filter((_, i) => !cut.has(i)).map((w) => w.join(" ")).join(" ") : text;
+    const topics = complaint ? topicsOf(kept).sort((a, b) => TOPICS[b].mean - TOPICS[a].mean) : [];
+    write($("remark"), remark(res, topics), 250);
+    $("actual").textContent = actual;
     underline(text, res);
+    changes(text, res);
+    common(topics);
   }
 
+  /* Lời phê ghép từ điểm số và chủ đề, không có phần nào do mô hình ngôn ngữ viết. */
+  const list = (xs) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " và " + xs.at(-1));
+  const upper = (s) => s[0].toUpperCase() + s.slice(1);
+  function remark(res, topics) {
+    if (!res.known) return "Chưa có bài để chấm.";
+    const said = res.aspects.filter((a) => a.mentioned), pick = (f) => list(said.filter((a) => f(a.score)).map((a) => VI[a.name].toLowerCase()));
+    if (!said.length) return "Câu này chưa nói rõ khen hay chê phần nào. Viết cụ thể hơn nhé.";
+    const top = pick((s) => s === 5), good = pick((s) => s === 4), mid = pick((s) => s === 3), bad = pick((s) => s === 2), worst = pick((s) => s === 1);
+    const why = topics.length ? `, nhất là chuyện ${list(topics.slice(0, 2).map((t) => TERM[t]))}` : "", out = [];
+    if (top) out.push(`${upper(top)} rất đáng khen.`);
+    if (good) out.push(`${upper(good)} khá tốt, cố gắng phát huy.`);
+    if (mid) out.push(`${upper(mid)} tạm được.`);
+    if (worst) out.push(`${upper(worst)} phải sửa ngay${why}.`);
+    if (bad) out.push(`${upper(bad)} còn yếu${worst ? "" : why}.`);
+    return out.join(" ");
+  }
+
+  let drawn = "";
   function underline(text, res) {
     const out = $("marked"), a = res.aspects[chosen];
     $("marked-title").textContent = "Từ ảnh hưởng đến điểm: " + VI[a.name].toLowerCase();
-    if (!res.known) return out.replaceChildren(el("span", { class: "soft" }, "Chưa có câu nào để phân tích."));
-    if (!a.mentioned) return out.replaceChildren(el("span", { class: "soft" }, `Câu này không nhắc tới ${VI[a.name].toLowerCase()}.`));
-    const words = model.segment(text), effect = model.explain(text, chosen);
-    const top = Math.max(0.12, ...effect.map(Math.abs));
+    if (!model.segment(text).length) return out.replaceChildren(el("span", { class: "soft" }, "Chưa có câu nào để phân tích."));
+    const words = model.segment(text), effect = a.mentioned ? model.explain(text, chosen, cut) : words.map(() => 0);
+    const top = Math.max(0.12, ...effect.map(Math.abs)), state = `${text}|${chosen}`, again = drawn === state;
+    drawn = state;
+    out.classList.toggle("fresh", !again);
     out.replaceChildren();
+    let wait = 0;
     words.forEach((w, i) => {
-      const e = effect[i], share = Math.round((Math.abs(e) / top) * 100);
+      const e = effect[i], strength = Math.abs(e) / top, off = cut.has(i);
       const shown = w.join(" ").replace("emosmile", ":)").replace("emosad", ":(");
-      const s = el("span", {}, shown);
-      if (share >= 18) {
-        s.style.borderColor = `color-mix(in srgb, var(${e > 0 ? "--good" : "--bad"}) ${share}%, transparent)`;
-        if (share > 60) s.style.fontWeight = 600;
-        hint(s, `Bỏ từ này thì điểm ${e > 0 ? "giảm" : "tăng"} khoảng ${num(Math.abs(e), 2)}`);
+      const b = el("button", { type: "button", class: "word" + (off ? " off" : ""), "aria-pressed": String(off), "aria-label": `Gạch bỏ ${shown}`, onclick: () => { off ? cut.delete(i) : cut.add(i); picked = true; grade(); $("marked").querySelectorAll(".word")[i].focus(); } }, shown);
+      if (off) b.append(stroke("cut", shown.length, 1));
+      else if (strength >= 0.18) {
+        b.append(stroke(e > 0 ? "good" : "bad", shown.length, strength, wait));
+        wait += 90;
+        if (strength > 0.6) b.style.fontWeight = 600;
+        hint(b, `Bỏ từ này thì điểm ${e > 0 ? "giảm" : "tăng"} khoảng ${num(Math.abs(e), 2)}`);
       }
-      out.append(s, " ");
+      out.append(b, " ");
     });
+    if (!a.mentioned) out.append(el("p", { class: "small soft", style: "line-height:1.5" }, `Câu này không nhắc tới ${VI[a.name].toLowerCase()}.`));
   }
+
+  /* So điểm trước và sau khi gạch bớt từ. */
+  function changes(text, now) {
+    const box = $("changes");
+    if (!cut.size) return box.replaceChildren(el("span", {}, "Bấm vào một từ để gạch bỏ và xem điểm đổi ra sao."));
+    const before = model.predict(text).aspects, words = model.segment(text), level = (a) => (a.mentioned ? a.score : 0);
+    const gone = [...cut].sort((a, b) => a - b).map((i) => `“${words[i].join(" ")}”`);
+    const moved = now.aspects.map((a, i) => [VI[a.name].toLowerCase(), before[i], a]).filter(([, p, q]) => level(p) !== level(q)).map(([n, p, q]) =>
+      !q.mentioned ? `${n} không còn được nhắc tới` : !p.mentioned ? `${n} được chấm ${q.score} điểm` : `${n} từ ${p.score} ${q.score > p.score ? "lên" : "xuống"} ${q.score} điểm`);
+    const same = `điểm giữ nguyên, ${VI[before[chosen].name].toLowerCase()} chỉ nhích từ ${num(before[chosen].expected, 2)} thành ${num(now.aspects[chosen].expected, 2)}`;
+    box.replaceChildren(el("span", {}, `Bỏ ${list(gone)}: ${moved.length ? moved.join(", ") : same}.`), " ", el("button", { type: "button", class: "link", onclick: () => { cut = new Set(); grade(); } }, "Khôi phục câu"));
+  }
+
+  /* Câu chê này nói về chuyện gì, và chuyện đó có phổ biến không. */
+  function common(topics) {
+    $("common").replaceChildren(...topics.map((k) => {
+      const t = TOPICS[k];
+      return el("li", {}, el("b", {}, t.label), `: có trong ${pct(t.mean, 0)} lời chê của một app trung bình, nhiều nhất ở `, el("a", { href: `dai-quan-sat.html#app=${t.top}&topic=${k}` }, t.topName), ` (${pct(t.topShare, 0)}).`);
+    }));
+    $("common-box").hidden = !topics.length;
+  }
+
+  $("stroke-legend").append(el("span", {}, el("i", { class: "key" }, stroke("good", 3, 1)), "kéo điểm lên"), el("span", {}, el("i", { class: "key" }, stroke("bad", 3, 1)), "kéo điểm xuống"));
   let timer;
-  input.addEventListener("input", () => { clearTimeout(timer); picked = false; timer = setTimeout(grade, 120); });
-  input.value = SAMPLES[0][1];
-  grade();
+  input.addEventListener("input", () => { clearTimeout(timer); picked = false; cut = new Set(); actual = ""; timer = setTimeout(grade, 120); });
+  setText(SAMPLES[0][1]);
 
   /* ---- chấm nhiều câu ---- */
   $("many").value = SAMPLES.slice(1).map((s) => s[1]).join("\n");
@@ -105,7 +172,10 @@
 
   function run(list, prefix = "") {
     const cut = list.slice(0, 20000);
-    last = cut.map((text) => ({ text, res: model.predict(text).aspects }));
+    last = cut.map((text) => {
+      const res = model.predict(text).aspects, bad = res.some((a) => a.mentioned && a.score <= 2);
+      return { text, res, bad, topics: bad ? topicsOf(text) : [] };
+    });
     $("save").disabled = !last.length;
     if (!last.length) {
       $("status").textContent = "Chưa có bình luận nào. Nhập ít nhất một dòng.";
@@ -118,7 +188,12 @@
       last.forEach((r) => n[r.res[i].mentioned ? r.res[i].score : 0]++);
       return stacked(VI[a], n);
     });
-    $("summary").replaceChildren(el("div", { class: "bars" }, ...rows));
+    const bad = last.filter((r) => r.bad).length, count = {};
+    last.forEach((r) => r.topics.forEach((t) => (count[t] = (count[t] || 0) + 1)));
+    const top = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    $("summary").replaceChildren(el("div", { class: "bars" }, ...rows), top.length
+      ? el("div", { class: "stack", style: "margin-top:26px" }, el("h3", {}, `${num(bad, 0)} câu có lời chê, hay nói về`), el("div", { class: "plot red" }, ...top.map(([t, n]) => hbar(TOPICS[t].label, n / bad, 1, false, `${TOPICS[t].label}: ${num(n, 0)} trong ${num(bad, 0)} câu chê`))))
+      : "");
     const body = last.slice(0, 100).map((r) =>
       el("tr", {}, el("td", { class: "c" }, r.text), ...r.res.map((a) => el("td", { class: "n" }, a.mentioned ? el("span", { class: "pill " + tone(a.score) }, String(a.score)) : "–")))
     );
@@ -143,7 +218,7 @@
   });
   $("save").addEventListener("click", () => {
     const q = (s) => `"${String(s).replace(/^([=+\-@\t])/, "'$1").replace(/"/g, '""')}"`;
-    const lines = [["Binh_luan", ...ASPECTS].join(","), ...last.map((r) => [q(r.text), ...r.res.map((a) => (a.mentioned ? a.score : -1))].join(","))];
+    const lines = [["Binh_luan", ...ASPECTS, "Chu_de_che"].join(","), ...last.map((r) => [q(r.text), ...r.res.map((a) => (a.mentioned ? a.score : -1)), q(r.topics.map((t) => TOPICS[t].label).join("; "))].join(","))];
     saveCSV("ket_qua_cham_diem.csv", lines);
   });
 

@@ -53,10 +53,10 @@ def vectorizer(max_features=40000):
     return TfidfVectorizer(analyzer=features, max_features=max_features, min_df=4, sublinear_tf=True, dtype=np.float32)
 
 
-def fit_student(X, target, weight, Xv, yv, keys, *, hidden=0, lr=0.02, epochs=12, size=1024, wd=0.0, log=print):
+def fit_student(X, target, weight, Xv, yv, keys, *, hidden=0, lr=0.02, epochs=12, size=1024, wd=0.0, seed=SEED, log=print):
     """Tối thiểu hóa entropy chéo với nhãn mềm ``target`` (n, 3, 6), giữ epoch tốt nhất trên validation."""
-    torch.manual_seed(SEED)
-    rng = np.random.default_rng(SEED)
+    torch.manual_seed(seed)
+    rng = np.random.default_rng(seed)
     model = Student(X.shape[1], hidden)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=wd)
     steps = epochs * (X.shape[0] // size + 1)

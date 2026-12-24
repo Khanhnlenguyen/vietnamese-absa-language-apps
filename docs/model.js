@@ -71,8 +71,9 @@
     /* Điểm kỳ vọng khi khía cạnh được nhắc tới. */
     const expected = (p) => p.slice(1).reduce((s, q, i) => s + q * (i + 1), 0) / (1 - p[0] || 1);
 
-    function predict(text) {
-      const toks = tokenize(text);
+    /* `skip` là tập vị trí các từ bị gạch bỏ khỏi câu. */
+    function predict(text, skip) {
+      const toks = skip && skip.size ? segment(text).filter((_, i) => !skip.has(i)).flat() : tokenize(text);
       const proba = fromTokens(toks);
       return {
         known: toks.length > 0,
@@ -87,13 +88,27 @@
     }
 
     /* Ảnh hưởng của từng từ: điểm kỳ vọng thay đổi bao nhiêu khi bỏ từ đó khỏi câu. */
-    function explain(text, a) {
-      const segs = segment(text), full = expected(fromTokens(segs.flat())[a]);
-      return segs.map((_, i) => full - expected(fromTokens(segs.filter((__, j) => j !== i).flat())[a]));
+    function explain(text, a, skip = new Set()) {
+      const segs = segment(text), score = (out) => expected(fromTokens(segs.filter((_, i) => i !== out && !skip.has(i)).flat())[a]);
+      const full = score(-1);
+      return segs.map((_, i) => (skip.has(i) ? 0 : full - score(i)));
     }
-    return { predict, explain, segment, tokenize };
+    /* Điểm chung của cả câu, từ 1 đến 5: trung bình các khía cạnh được nhắc tới. */
+    function overall(text) {
+      const all = predict(text).aspects, said = all.filter((a) => a.mentioned);
+      return said.length ? said.reduce((s, a) => s + a.expected, 0) / said.length : all[1].expected;
+    }
+    return { predict, explain, overall, segment, tokenize };
   }
 
-  root.ABSA = { load, tokenize, features };
+  /* Luật chủ đề lấy từ src/absa/topics.py. Trình duyệt cũ không hiểu lookbehind thì bỏ qua phần này. */
+  function topicRules(raw) {
+    try {
+      const rules = Object.entries(raw).map(([k, t]) => [k, new RegExp(t.rule, "u")]);
+      return (text) => { const s = tokenize(text).join(" "); return rules.filter(([, r]) => r.test(s)).map(([k]) => k); };
+    } catch (_) { return () => []; }
+  }
+
+  root.ABSA = { load, tokenize, features, topicRules };
   if (typeof module !== "undefined" && module.exports) module.exports = root.ABSA;
 })(globalThis);

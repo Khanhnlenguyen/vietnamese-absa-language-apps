@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const { $, el, svg, num, pct, hint, place, hide, saveCSV } = UI;
+  const { $, el, svg, num, pct, hint, place, hide, saveCSV, still, seen, copy, TERM } = UI;
   const O = globalThis.OBSERVATORY, M = O.months, APPS = O.apps, IDS = Object.keys(APPS);
   const TOPICS = Object.keys(O.topics), T = O.topics;
   const ASPECT = { Lesson_Quality: "Bài học", App_Performance: "Ứng dụng", Cost: "Chi phí" };
@@ -18,7 +18,7 @@
   $("total").textContent = num(O.total, 0);
   $("crawled").textContent = O.crawled.split("-").reverse().join("/");
 
-  let current = "com.quizlet.quizletandroid", versus = "", topic = "";
+  let current = "com.quizlet.quizletandroid", versus = "", topic = "", machine;
 
   /* ---- sổ điểm ---- */
   const groups = [...new Set(IDS.map((id) => APPS[id].group))];
@@ -33,7 +33,7 @@
         const first = q.endsWith("Q1") ? "first" : "";
         if (n[i] < 20) return el("td", { class: first });
         const e = pins.get(`${id}|${q}`), p = low[i] / n[i];
-        const td = el("td", { class: "on " + first, style: `background:${shade(p, 0.4)}`, onclick: () => choose(id, true) }, e ? el("b", { class: "pin" }) : "");
+        const td = el("td", { class: "on " + first, style: `background:${shade(p, 0.4)};--i:${i}`, onclick: () => choose(id, true) }, e ? el("b", { class: "pin" }) : "");
         return hint(td, `${a.name}, ${quarterName(q)}: ${pct(p, 0)} cho 1–2 sao, ${num(n[i], 0)} bình luận${e ? `. Đợt chê ${monthName(e.month)}: ${pct(e.after, 0)}` : ""}`);
       });
       return el("tr", { "data-app": id }, el("th", { scope: "row" }, el("button", { type: "button", onclick: () => choose(id, true) }, a.name)), ...cells);
@@ -41,6 +41,7 @@
     $("book").replaceChildren(el("thead", {}, head), el("tbody", {}, ...rows));
     const box = $("book").parentElement;
     box.scrollLeft = box.scrollWidth; // màn hình hẹp: hiện những năm gần nhất trước
+    if (!still) { $("book").classList.add("waiting"); seen(box, () => $("book").classList.replace("waiting", "go"), 0.1); }
     $("ramp").style.background = `linear-gradient(90deg, var(--cell), var(--bad))`;
   })();
 
@@ -165,6 +166,7 @@
     $("app-line").textContent = `${num(a.n, 0)} bình luận từ ${monthName(M[on[0]])} đến ${monthName(M[on.at(-1)])}. ${pct(lowShare(current))} cho 1–2 sao. Điểm trên cửa hàng hiện là ${num(a.store)}.`;
     document.querySelectorAll("#book tr[data-app]").forEach((r) => r.classList.toggle("chosen", r.dataset.app === current));
     drawLine(); drawTopics(); drawAspects();
+    if (machine) machine.focus(current);
     remember();
   }
 
@@ -173,10 +175,8 @@
     $("shared").textContent = "";
     try { history.replaceState(null, "", address()); } catch (_) { /* trang mở trong khung không cho đổi địa chỉ */ }
   }
-  $("share").addEventListener("click", async () => {
-    const link = location.href.split("#")[0] + address();
-    try { await navigator.clipboard.writeText(link); $("shared").textContent = "Đã chép liên kết tới đúng app và chủ đề này."; }
-    catch (_) { $("shared").textContent = link; }
+  $("share").addEventListener("click", () => {
+    copy(location.href.split("#")[0] + address(), $("shared"), "Đã chép liên kết tới đúng app và chủ đề này.");
   });
   $("csv").addEventListener("click", () => {
     const rows = [current, versus].filter(Boolean).flatMap((id) => {
@@ -187,7 +187,6 @@
   });
 
   /* ---- các đợt chê ---- */
-  const TERM = { ads: "quảng cáo", price: "phải trả tiền", billing: "trừ tiền, hoàn tiền", limit: "giới hạn lượt học", bug: "lỗi và lag", account: "tài khoản", speech: "nhận giọng nói", update: "bản cập nhật", support: "chăm sóc khách hàng", notify: "nhắc học quá nhiều", content: "nội dung và chấm sai" };
   $("events").replaceChildren(...O.events.map((e) => {
     const day = e.peak[1] / e.low > 0.5 ? ` ${num(e.peak[1], 0)} trong ${num(e.low, 0)} đánh giá thấp đến trong riêng ngày ${e.peak[0].split("-").reverse().join("/")}.` : "";
     const note = e.note || `Người dùng nói nhiều nhất về ${e.topics.slice(0, 2).map(([t]) => TERM[t]).join(" và ")}.`;
@@ -224,7 +223,10 @@
   if (APPS[want.get("app")]) current = want.get("app");
   if (APPS[want.get("vs")] && want.get("vs") !== current) versus = want.get("vs");
   if (O.topics[want.get("topic")]) topic = want.get("topic");
+  machine = TimeMachine($("machine"), O, choose);
   draw();
+  /* Đi từ trang khác tới bằng liên kết có sẵn app thì mở đúng phần chi tiết. */
+  if (want.get("app") && performance.getEntriesByType("navigation")[0]?.type === "navigate") $("app").scrollIntoView();
   let wait;
-  addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(drawLine, 120); });
+  addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(() => { drawLine(); machine.resize(); }, 120); });
 })();

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Học bạ của 20 app học ngoại ngữ</title>
+<meta name="description" content="Điểm ba môn, xếp loại và lời phê cho 20 app học ngoại ngữ, tính từ 623 nghìn bình luận Google Play.">
+<link rel="canonical" href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/hoc-ba.html">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#16231f" media="(prefers-color-scheme:dark)">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Học bạ của 20 app học ngoại ngữ">
+<meta property="og:description" content="Điểm ba môn, xếp loại và lời phê cho 20 app học ngoại ngữ, tính từ 623 nghìn bình luận Google Play.">
+<meta property="og:url" content="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/hoc-ba.html">
+<meta property="og:image" content="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/icons/og-hoc-ba.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Học bạ của một app học ngoại ngữ với điểm bài học, ứng dụng, chi phí qua từng năm">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="top" aria-label="Các trang">
+    <strong>Nhóm 08, Học sâu IUH</strong>
+    <a href="index.html">Chấm điểm</a><a href="dai-quan-sat.html">Đài quan sát</a><a href="hoc-ba.html" aria-current="page">Học bạ</a><a href="do-vui.html">Đố vui</a><a href="index.html#mo-hinh">Mô hình</a>
+    <a data-repo href="#">Mã nguồn</a>
+  </nav>
+
+  <header class="intro">
+    <h1>Học bạ của 20 app học ngoại ngữ</h1>
+    <p>Mỗi app học ba môn: bài học, ứng dụng và chi phí. Mô hình chấm từng bình luận trong <span id="total"></span> bình luận của người dùng, rồi cộng lại thành điểm.</p>
+  </header>
+
+  <main>
+  <div class="tools" style="margin-bottom:16px">
+    <label for="pick">Học bạ của</label><select id="pick"></select>
+    <button class="btn" type="button" id="prev">Trang trước</button>
+    <button class="btn" type="button" id="next">Trang sau</button>
+    <button class="btn" type="button" id="save">Tải ảnh học bạ</button>
+    <button class="btn" type="button" id="share">Chép liên kết</button>
+    <span id="status" class="small soft" role="status"></span>
+  </div>
+  <div class="desk"><article class="report" id="report" aria-live="polite"></article></div>
+
+  <section id="xep-hang">
+    <div class="head">
+      <h2 id="rank-title"></h2>
+      <p class="soft" id="rank-lead"></p>
+      <div class="tools"><span id="sort-label">Xếp theo</span><div class="seg" id="sort" role="group" aria-labelledby="sort-label"></div></div>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Bảng xếp hạng 20 ứng dụng"><table class="rank" id="rank"></table></div>
+  </section>
+
+  <section>
+    <div class="head"><h2>Cách tính điểm</h2></div>
+    <ul class="notes">
+      <li>Với mỗi môn, chỉ lấy những bình luận có nhắc tới môn đó. Mô hình chấm từng bình luận từ 1 đến 5, học bạ ghi điểm trung bình nhân đôi để thành thang 10. Năm nào có dưới 20 bình luận thì để trống.</li>
+      <li>Điểm trung bình là trung bình cộng của ba môn. Xếp loại mượn cách tính học lực quen thuộc, có thêm điều kiện không môn nào quá thấp: <span id="rules"></span></li>
+      <li>Người ta thường chỉ nhắc tới tiền khi đang bực, nên môn Chi phí thấp ở mọi app. Vì vậy hãy so các app với nhau, đừng đọc con số riêng lẻ.</li>
+      <li>Thang điểm và xếp loại là cách trình bày cho dễ hình dung, không phải đánh giá chính thức về ứng dụng nào.</li>
+    </ul>
+  </section>
+  </main>
+
+  <footer class="foot small">
+    <p>Nguyễn Lê Nguyên Khánh, Huỳnh Quốc Anh, Trần Quang Hưng. Giảng viên hướng dẫn: TS. Đặng Thị Phúc.</p>
+    <p class="soft">Đồ án học tập, thu thập ngày <span id="crawled"></span>. Không liên kết với các ứng dụng được nhắc tới. <a data-repo href="#">Xem mã nguồn trên GitHub</a></p>
+  </footer>
+</div>
+<div id="tip" role="status"></div>
+<script defer src="ui.js"></script>
+<script defer src="observatory.js"></script>
+<script defer src="hoc-ba.js"></script>
+</body>
+</html>

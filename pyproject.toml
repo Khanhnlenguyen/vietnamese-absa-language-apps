@@ -1,6 +1,6 @@
 [project]
 name = "absa-language-apps"
-version = "4.0.0"
+version = "5.0.0"
 description = "Phân tích cảm xúc theo khía cạnh và đài quan sát bình luận app học ngoại ngữ bằng tiếng Việt"
 requires-python = ">=3.10"
 dependencies = ["numpy", "pandas", "scikit-learn"]

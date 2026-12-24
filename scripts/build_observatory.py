@@ -1,7 +1,7 @@
 """Tổng hợp bình luận đã chấm thành số liệu cho trang đài quan sát.
 
 Đầu vào:  data/raw/scored.parquet (từ crawl_reviews.py và score_reviews.py)
-Đầu ra:   docs/observatory.js, reports/observatory.json
+Đầu ra:   docs/observatory.js, docs/topics.js, reports/observatory.json
 
 Chỉ số liệu tổng hợp và một số trích dẫn ngắn, không kèm tên người viết, được đưa ra ngoài.
 """
@@ -141,6 +141,23 @@ def find_events(d: pd.DataFrame) -> list:
     return sorted(events, key=lambda e: -e["z"])
 
 
+def report_card(score, said, year) -> list:
+    rows = [(said & (year == y)) for y in range(2019, 2027)] + [said]
+    return [[round(float(score[m].mean()), 3) if m.any() else None, int(m.sum())] for m in rows]
+
+
+def export_topics(apps: dict, total: Counter, n_bad: int):
+    """Đưa bộ luật chủ đề sang JavaScript, kèm app hay bị chê nhất về từng chủ đề."""
+    out = {}
+    for t, (label, pattern) in TOPICS.items():
+        share = {a: sum(v["topics"][t]) / sum(v["bad"]) for a, v in apps.items()}
+        top = max(share, key=share.get)
+        out[t] = {"label": label, "rule": rf"(?<!\S)(?:{pattern})(?!\S)", "share": round(total[t] / n_bad, 4),
+                  "mean": round(sum(share.values()) / len(share), 4), "top": top, "topName": apps[top]["name"], "topShare": round(share[top], 4)}
+    (WEB_DIR / "topics.js").write_text(
+        "globalThis.TOPICS=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+
+
 def main():
     d = pd.read_parquet(RAW_DIR / "scored.parquet")
     d["text"] = d["text"].astype(str)
@@ -155,6 +172,7 @@ def main():
     level = p.argmax(-1)
     expect = (p[..., 1:] * np.arange(1, 6)).sum(-1) / np.maximum(p[..., 1:].sum(-1), 1e-6)
     said = level > 0
+    year = d["month"].str[:4].astype(int).to_numpy()
     d["n_aspect"] = said.sum(1)
     d["score"] = np.where(said, expect, 0).sum(1) / np.maximum(said.sum(1), 1)
     p_low = p[:, :, 1:3].sum(-1)
@@ -194,6 +212,8 @@ def main():
                     "good": by_month(lv[:, i] >= 4)}
                 for i, a in enumerate(ASPECTS)
             },
+            # Học bạ: mỗi năm một cặp [điểm trung bình 1-5, số bình luận có nhắc tới], cuối cùng là cả giai đoạn.
+            "grade": {a: report_card(expect[idx, i], said[idx, i], year[idx]) for i, a in enumerate(ASPECTS)},
             "bad": by_month((g["low"] | g["complaint"]).to_numpy()),
             "topics": {t: v.tolist() for t, v in topic_month.items()},
         }
@@ -215,6 +235,7 @@ def main():
         "topicTotal": Counter(t for ts in bad["topics"] for t in ts), "badTotal": len(bad),
     }
     REPORT_DIR.mkdir(exist_ok=True)
+    export_topics(apps, out["topicTotal"], len(bad))
     (REPORT_DIR / "observatory.json").write_text(json.dumps(out, ensure_ascii=False, default=float), encoding="utf-8")
     out["quotes"] = quotes
 

@@ -16,6 +16,8 @@ Cả hai lấy từ Google Play bằng `google-play-scraper`, ngôn ngữ `vi`, 
 
 Tên, ảnh đại diện và mã người viết bị bỏ ngay khi nhận về và không ghi ra đĩa. Trang web chỉ hiện một số câu trích ngắn, đã lọc số điện thoại, liên kết, lời tục và cáo buộc nặng nề. Các câu gốc không được đưa lên GitHub, nhưng ai cũng tạo lại được bằng `scripts/crawl_reviews.py`.
 
+Trang đố vui dùng 244 câu bốc ngẫu nhiên, mỗi mức sao một lượng gần bằng nhau, không câu nào nằm trong dữ liệu đã gán nhãn. Trợ lý AI đã đọc 300 câu ứng viên và bỏ 56 câu tục, vô nghĩa, lộ sẵn số sao hoặc có số sao trái hẳn nội dung. Danh sách bỏ nằm trong `scripts/quiz_skip.txt`.
+
 ## Chất lượng nhãn
 
 - Nhãn ba khía cạnh do nhóm gán với sự hỗ trợ của LLM, kiểm tra lại theo mẫu.

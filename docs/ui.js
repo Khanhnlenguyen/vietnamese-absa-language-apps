@@ -55,7 +55,57 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  /* ---- nét bút ---- */
+  const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const DIGIT = {
+    1: ["M19 24C27 20 32 14 35 8C34 28 32 50 31 72"],
+    2: ["M14 24C16 8 44 4 45 22C46 40 22 54 12 70C24 66 38 70 49 68"],
+    3: ["M15 14C30 4 46 10 43 23C41 33 30 37 24 37C38 35 50 44 46 57C42 72 22 75 11 64"],
+    4: ["M36 8C30 24 20 38 10 49C24 47 38 48 51 46", "M37 30C37 46 36 60 34 74"],
+    5: ["M21 12C20 22 18 30 17 38C28 29 47 34 46 52C45 70 22 76 11 65", "M21 12C30 11 39 11 47 8"],
+  };
+  /* Chữ số viết tay, từng nét hiện ra như đang viết. */
+  function digit(n, wait = 0) {
+    const g = svg("svg", { viewBox: "0 0 60 80", class: "pen", "aria-hidden": "true" });
+    DIGIT[n].forEach((d, i) => g.append(svg("path", { d, pathLength: 1, style: `animation-delay:${wait + i * 260}ms` })));
+    return g;
+  }
+  /* Gạch chân: hai nét thẳng cho từ kéo lên, một nét lượn sóng cho từ kéo xuống. */
+  function stroke(kind, chars, strength, wait = 0) {
+    const W = Math.max(3, chars) * 9, g = svg("svg", { viewBox: `0 0 ${W} 10`, preserveAspectRatio: "none", class: "stroke " + kind, "aria-hidden": "true" });
+    const paths = [];
+    if (kind === "bad") {
+      const k = Math.max(2, Math.round(W / 11)), step = W / k;
+      let d = "M0 5";
+      for (let i = 0; i < k; i++) d += `Q${((i + 0.5) * step).toFixed(1)} ${i % 2 ? 9.5 : 0.5} ${((i + 1) * step).toFixed(1)} 5`;
+      paths.push(d);
+    } else if (kind === "cut") paths.push(`M0 7C${W * 0.3} 1 ${W * 0.6} 9 ${W} 3`);
+    else {
+      paths.push(`M1 3.4C${W * 0.35} 1.8 ${W * 0.7} 3.8 ${W - 1} 2.6`);
+      if (strength > 0.6) paths.push(`M3 8.4C${W * 0.4} 6.6 ${W * 0.7} 8.6 ${W - 3} 7.4`);
+    }
+    paths.forEach((d, i) => g.append(svg("path", { d, pathLength: 1, "stroke-width": (1.4 + 1.6 * strength).toFixed(1), opacity: (0.45 + 0.55 * strength).toFixed(2), style: `animation-delay:${wait + i * 160}ms` })));
+    return g;
+  }
+  /* Lời viết tay, từng chữ hiện dần. */
+  function write(node, text, wait = 0) {
+    if (node.dataset.text === text) return;
+    node.dataset.text = text;
+    node.replaceChildren(...text.split(" ").flatMap((w, i) => [el("span", { class: "ink", style: `animation-delay:${wait + i * 45}ms` }, w), " "]));
+  }
+  /* Chạy một lần khi phần tử hiện ra trên màn hình. */
+  function seen(node, fn, share = 0.35) {
+    if (!("IntersectionObserver" in root)) return fn();
+    const o = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); fn(); } }, { threshold: share });
+    o.observe(node);
+  }
+  async function copy(text, status, done) {
+    try { await navigator.clipboard.writeText(text); status.textContent = done; } catch (_) { status.textContent = text; }
+  }
+  /* Tên chủ đề khi đứng trong câu. */
+  const TERM = { ads: "quảng cáo", price: "phải trả tiền", billing: "trừ tiền, hoàn tiền", limit: "giới hạn lượt học", bug: "lỗi và lag", account: "tài khoản", speech: "nhận giọng nói", update: "bản cập nhật", support: "chăm sóc khách hàng", notify: "nhắc học quá nhiều", content: "nội dung và chấm sai" };
+
   /* Lưu sẵn trang để dùng được khi mất mạng. */
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-  root.UI = { $, el, svg, num, pct, hint, place, hide, segment, saveCSV };
+  root.UI = { $, el, svg, num, pct, hint, place, hide, segment, saveCSV, still, digit, stroke, write, seen, copy, TERM };
 })(globalThis);

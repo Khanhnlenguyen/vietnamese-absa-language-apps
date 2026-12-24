@@ -16,7 +16,7 @@
 2. ViSoBERT chấm 341.975 nội dung mới từ đài quan sát, giữ lại toàn bộ xác suất làm nhãn mềm.
 3. Mô hình nhỏ học từ cả hai nguồn, cộng thêm bản bỏ dấu của từng câu với trọng số một nửa. Mọi nội dung thuộc tập validation và test đều bị loại khỏi bước 2 và 3.
 
-Cấu hình được chọn theo tập validation, không theo tập test. Kết quả từng cấu hình nằm trong [`distill.json`](distill.json).
+Các quyết định dựa trên tập validation, không dựa trên tập test. Kết quả từng cấu hình nằm trong [`distill.json`](distill.json).
 
 ## Kết quả
 
@@ -43,10 +43,26 @@ Cấu hình được chọn theo tập validation, không theo tập test. Kết
 | Chưng cất, tuyến tính | 72,0 | 63,6 | 63,6 | 49,8 |
 | Chưng cất, lớp ẩn 24 | 72,0 | 63,6 | 64,2 | 49,8 |
 | Chưng cất, lớp ẩn 24, thêm câu bỏ dấu | 73,0 | 64,3 | 72,6 | 63,6 |
+| 32 nút, 30.000 đặc trưng | 72,6 | 64,2 | 71,8 | 63,4 |
+| 32 nút, 30.000 đặc trưng, hai thầy | 73,2 | 64,4 | 72,5 | 63,9 |
 
 **So với ViSoBERT trên cùng các câu:** F1 theo 3 mức chênh +1,1 điểm, khoảng tin cậy 95% +0,0 đến +2,2.
 
 **Kiểm chứng độc lập với số sao.** Trên các bình luận mới 1–2 sao và 4–5 sao, điểm mô hình phân biệt hai nhóm với AUC 0,938, của ViSoBERT là 0,934. Số sao không được dùng khi huấn luyện.
+
+## Đã thử nhưng không dùng
+
+Bản 5.0 thử thêm năm hướng để tăng độ chính xác. Không hướng nào hơn rõ ràng, nên trang web giữ nguyên mô hình cũ.
+
+| Hướng thử | Kết quả trên validation (F1, 3 mức) | Vì sao không dùng |
+|---|---|---|
+| Mạng 32 nút, 30.000 đặc trưng, học từ hai thầy | 74,1 lên 75,0 | Trên tập kiểm tra chỉ hơn 0,2 điểm, AUC với số sao không tăng (0,937 so với 0,938), tệp nặng 1,7 MB thay vì 0,9 MB |
+| Ghép 2–3 mạng khác mầm khởi tạo | 73,7–73,8, từng mạng riêng 73,6–74,3 | Các mạng học cùng một thầy nên sai giống nhau |
+| Chỉnh ngưỡng từng mức điểm | 75,0 xuống 74,2 khi đo chéo | Chỉnh theo nhiễu của tập validation |
+| Tách câu theo vế rồi gộp điểm | 74,5–75,1, bản gốc 75,0 | Câu có "nhưng" cũng không khá hơn |
+| Dùng số sao thật để sửa nhãn mềm | 74,1, không đổi | AUC trên 20% bình luận giữ riêng tăng từ 0,938 lên 0,941, nhưng đổi lại số sao không còn là phép kiểm chứng độc lập |
+
+Mốc 74,1 là mô hình đang dùng; mốc 75,0 là bản 32 nút, dùng làm điểm xuất phát cho hai hướng chỉnh ngưỡng và tách vế. Mọi chênh lệch đều nằm trong sai số của tập validation (khoảng ±1,5 điểm). Muốn tiến thêm thì cần nhãn nhất quán hơn, không phải mô hình lớn hơn. Hướng đầu tiên có trong `scripts/distill.py`, các hướng còn lại là thử nghiệm nhanh, không kèm mã.
 
 ## Mức chắc chắn và các nhóm câu khó
 

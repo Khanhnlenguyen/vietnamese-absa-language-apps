@@ -1,7 +1,7 @@
 {
   "name": "Đài quan sát app học ngoại ngữ",
   "short_name": "Chấm bình luận",
-  "description": "Chấm điểm bình luận tiếng Việt về app học ngoại ngữ, chạy ngay trên máy.",
+  "description": "Chấm điểm bình luận, xem học bạ và đố vui về app học ngoại ngữ, chạy ngay trên máy.",
   "lang": "vi",
   "start_url": "./",
   "scope": "./",

@@ -11,21 +11,26 @@ Tiếng Việt · [English](README.en.md)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-TF--IDF-F7931E?logo=scikitlearn&logoColor=white)
 ![Web](https://img.shields.io/badge/Web-GitHub%20Pages-222?logo=github&logoColor=white)
 
-### [Mở đài quan sát](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html) · [Chấm thử một bình luận](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/)
+### [Chấm thử một bình luận](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/) · [Đài quan sát](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html) · [Học bạ](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/hoc-ba.html) · [Đố vui](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/do-vui.html)
 
 [Phát hiện](#phát-hiện-chính) · [Kết quả mô hình](#kết-quả-mô-hình) · [Cách hoạt động](#cách-hoạt-động) · [Dữ liệu](#dữ-liệu) · [Cài đặt](#cài-đặt) · [Hạn chế](#hạn-chế)
 
-<a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html"><img src="assets/observatory-demo.png" width="860" alt="Trang đài quan sát với sổ điểm 20 ứng dụng theo quý"></a>
+<a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html#co-may"><img src="assets/time-machine.gif" width="860" alt="Hai mươi app chuyển động từ 2019 đến 2026, trôi dần về phía nhiều người nhắc tới tiền và nhiều đánh giá 1–2 sao"></a>
+
+<sub>Cỗ máy thời gian: mỗi vòng tròn là một app, càng sang phải càng nhiều người nhắc tới tiền, càng lên cao càng nhiều đánh giá 1–2 sao.</sub>
 
 </div>
 
 Số sao trên Google Play không cho biết người dùng đang nói về **bài học**, **ứng dụng** hay **giá tiền**. Dự án này huấn luyện mô hình đọc bình luận tiếng Việt, kể cả teencode và emoji, rồi dùng nó để theo dõi 20 app học ngoại ngữ từ 2019 đến 2026.
 
-| | |
+| Trang | Làm được gì |
 |---|---|
-| **Đài quan sát** | Xu hướng theo quý, chủ đề bị chê, các đợt người dùng nổi giận, so sánh hai app, tải số liệu CSV |
-| **Chấm điểm** | Gõ một câu hoặc mở tệp CSV, nhận điểm 1–5 cho từng khía cạnh và biết từ nào kéo điểm lên, xuống |
-| **Chạy tại chỗ** | Mô hình 0,9 MB chạy ngay trong trình duyệt, không cần máy chủ, không gửi bình luận đi đâu, mất mạng vẫn dùng được |
+| [**Chấm điểm**](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/) | Gõ một câu hoặc mở tệp CSV, nhận điểm 1–5 cho từng khía cạnh. Bút đỏ gạch chân từ kéo điểm xuống, bấm vào một từ để gạch bỏ và xem điểm đổi ra sao |
+| [**Đài quan sát**](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html) | Cỗ máy thời gian, sổ điểm theo quý, chủ đề bị chê, các đợt người dùng nổi giận, so sánh hai app, tải số liệu CSV |
+| [**Học bạ**](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/hoc-ba.html) | Điểm ba môn của từng app qua tám năm, xếp loại, lời phê, tải về thành ảnh |
+| [**Đố vui**](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/do-vui.html) | Đọc bình luận thật, đoán người viết cho mấy sao và thi với AI |
+
+**Chạy tại chỗ:** mô hình 0,9 MB chạy ngay trong trình duyệt, không cần máy chủ, không gửi bình luận đi đâu, mất mạng vẫn dùng được.
 
 Ví dụ mô hình chấm:
 
@@ -35,10 +40,16 @@ Ví dụ mô hình chấm:
 | *app lag, ko vào đc* | – | 1 | – |
 | *hoc rat vui, de hieu nhung quang cao nhieu qua* | 4 | 3 | 2 |
 
-<details>
-<summary><b>Ảnh trang chấm điểm</b></summary>
+<img src="assets/web-demo.png" width="860" alt="Trang chấm điểm: ba điểm viết tay, lời phê bút đỏ và các từ được gạch chân">
 
-<img src="assets/web-demo.png" width="860" alt="Trang chấm điểm một bình luận theo ba khía cạnh và gạch chân từ ảnh hưởng">
+<details>
+<summary><b>Ảnh trang học bạ, đố vui và đài quan sát</b></summary>
+
+<img src="assets/report-card-demo.png" width="860" alt="Học bạ của Duolingo với điểm ba môn từ 2019 đến 2026">
+
+<img src="assets/quiz-demo.png" width="860" alt="Một câu đố: người viết, người chơi và AI cho mấy sao">
+
+<img src="assets/observatory-demo.png" width="860" alt="Đài quan sát với sổ điểm 20 ứng dụng theo quý">
 
 </details>
 
@@ -46,15 +57,17 @@ Ví dụ mô hình chấm:
 
 **1. Phải trả tiền và lỗi là hai lý do bị chê nhiều nhất.** Trong 20 app, chuyện trả tiền đứng đầu ở 9 app, lỗi và lag đứng đầu ở 8 app.
 
-**2. Một bản cập nhật có thể làm mất lòng người dùng chỉ trong một tháng.** Tháng 8/2022, tỷ lệ 1–2 sao của Quizlet nhảy từ 4% lên 72%, kèm hàng loạt yêu cầu trả lại bản cũ. Tháng 10/2025, Duolingo đổi trái tim thành năng lượng, và 39% đánh giá thấp trong tháng nhắc tới chuyện này.
+**2. Người dùng nói về tiền nhiều hơn và khó tính hơn.** Trung bình của 14 app có mặt từ năm 2019, tỷ lệ bình luận nhắc tới chi phí tăng từ 5% lên 15%, tỷ lệ cho 1–2 sao tăng từ 5% lên 17%. Trong học bạ, 13/20 app bị hạ một bậc xếp loại chỉ vì môn Chi phí.
+
+**3. Một bản cập nhật có thể làm mất lòng người dùng chỉ trong một tháng.** Tháng 8/2022, tỷ lệ 1–2 sao của Quizlet nhảy từ 4% lên 72%, kèm hàng loạt yêu cầu trả lại bản cũ. Tháng 10/2025, Duolingo đổi trái tim thành năng lượng, và 39% đánh giá thấp trong tháng nhắc tới chuyện này.
 
 ![Quizlet tháng 8/2022](reports/figures/event_quizlet.png)
 
-**3. Chỉ nhìn số sao sẽ bỏ sót khoảng 3/10 lời chê.** Nhiều người vẫn cho 4–5 sao rồi mới viết điều họ không hài lòng.
+**4. Chỉ nhìn số sao sẽ bỏ sót khoảng 3/10 lời chê.** Nhiều người vẫn cho 4–5 sao rồi mới viết điều họ không hài lòng.
 
 ![Lời chê theo số sao](reports/figures/hidden_complaints.png)
 
-**4. Không phải đợt chê nào cũng do app tệ đi.** Ngày 11/4/2022, Duolingo nhận 252 đánh giá 1–2 sao, trong đó nhiều người đùa theo trào lưu chú cú đe dọa ai bỏ học. LingoDeer cũng từng nhận 65 đánh giá thấp trong một ngày, một số người nhắc tới một video TikTok.
+**5. Không phải đợt chê nào cũng do app tệ đi.** Ngày 11/4/2022, Duolingo nhận 252 đánh giá 1–2 sao, trong đó nhiều người đùa theo trào lưu chú cú đe dọa ai bỏ học. LingoDeer cũng từng nhận 65 đánh giá thấp trong một ngày, một số người nhắc tới một video TikTok.
 
 <details>
 <summary><b>Toàn cảnh 20 app theo quý</b></summary>
@@ -136,7 +149,8 @@ Khi bạn gõ một bình luận trên web, nó đi qua các bước sau:
 - **Giữ lại chữ "hay".** Bản đầu coi "hay" là stopword và xóa nó, trong khi đây là từ khen phổ biến nhất, có trong 5.618 bình luận.
 - **Phát hiện đợt chê bằng thống kê.** Mỗi tháng được so với sáu tháng trước bằng kiểm định hai tỷ lệ, chỉ ghi nhận khi z > 4, tăng ít nhất 5 điểm phần trăm và gấp rưỡi.
 - **Chủ đề được đo, không chỉ đoán.** Đọc 165 cặp câu và chủ đề chọn ngẫu nhiên, 89% được xếp đúng. Bộ luật đầu tiên chỉ đúng khoảng 78%.
-- **Python và web cho cùng kết quả.** Kiểm thử tự động đối chiếu hai phía trên 60 câu.
+- **Python và web cho cùng kết quả.** Kiểm thử tự động đối chiếu điểm của hai phía trên 60 câu và chủ đề trên hơn 700 câu.
+- **Lời phê không do AI sinh văn bản viết.** Câu chữ được ghép theo mẫu từ điểm số và chủ đề, nên luôn khớp với số liệu.
 
 Chi tiết: [thẻ mô hình](reports/MODEL_CARD.md) và [thẻ dữ liệu](reports/DATA_CARD.md).
 
@@ -183,7 +197,7 @@ Predictor().predict("app lag, ko vào đc")
 # {"Lesson_Quality": -1, "App_Performance": 1, "Cost": -1}
 ```
 
-Xem web trên máy: mở `docs/index.html` hoặc `docs/dai-quan-sat.html` bằng trình duyệt.
+Xem web trên máy: mở `docs/index.html` bằng trình duyệt.
 
 ### Chạy lại từ đầu
 
@@ -204,6 +218,7 @@ python scripts/distill.py
 python scripts/export_web.py --model-only                      # nén trọng số cho web
 python scripts/analyze_errors.py
 python scripts/export_web.py
+python scripts/build_quiz.py                                   # bộ câu đố đoán số sao
 python scripts/make_figures.py
 pytest                                                         # cần thêm Node.js để đối chiếu với web
 ```
@@ -228,6 +243,7 @@ pytest                                                         # cần thêm Nod
 
 - **Nhãn nhiễu.** Nhãn do nhóm gán, có hỗ trợ của LLM và chỉ kiểm tra theo mẫu. Muốn tăng độ chính xác, nên gán nhãn lại trước khi đổi mô hình.
 - **Mô hình nhầm với câu đùa và lời khen nói ngược.** Đọc 80 câu bị đánh dấu là chê trong nhóm 4–5 sao thì 68 câu đúng là phàn nàn.
+- **Học bạ và xếp loại chỉ là cách trình bày.** Người ta thường nhắc tới tiền khi đang bực, nên môn Chi phí thấp ở mọi app. Hãy so các app với nhau, đừng đọc con số riêng lẻ.
 - **Người viết bình luận không đại diện cho mọi người dùng**, và Google Play có thể đã gỡ bớt bình luận cũ.
 - **Duolingo chiếm 64% số bình luận**, nên các con số gộp nghiêng về app này. So sánh giữa các app luôn dùng tỷ lệ trong từng app.
 - **Chủ đề bắt bằng từ khóa** nên có câu bị bỏ sót hoặc xếp nhầm. 55% lời chê không thuộc chủ đề nào, gồm câu chê chung như "tệ quá" và những chuyện luật chưa bắt được, ví dụ xếp hạng hay môn cờ vua.

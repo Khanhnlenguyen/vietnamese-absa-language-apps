@@ -1,8 +1,8 @@
 /* Mạng trước, bộ nhớ sau: luôn lấy bản mới khi có mạng, và vẫn mở được khi mất mạng. */
-const CACHE = "absa-4";
+const CACHE = "absa-5";
 const FILES = [
-  "./", "index.html", "dai-quan-sat.html", "404.html", "style.css", "ui.js", "model.js", "app.js", "dai-quan-sat.js",
-  "weights.js", "stats.js", "observatory.js", "manifest.webmanifest", "icons/icon.svg",
+  "./", "index.html", "dai-quan-sat.html", "hoc-ba.html", "do-vui.html", "404.html", "style.css", "ui.js", "model.js", "app.js", "dai-quan-sat.js", "co-may.js", "hoc-ba.js", "do-vui.js",
+  "weights.js", "stats.js", "observatory.js", "topics.js", "quiz.js", "manifest.webmanifest", "icons/icon.svg",
   "fonts/lexend-latin-wght-normal.woff2", "fonts/lexend-vietnamese-wght-normal.woff2",
   "fonts/patrick-hand-latin-400-normal.woff2", "fonts/patrick-hand-vietnamese-400-normal.woff2",
 ];

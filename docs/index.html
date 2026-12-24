@@ -28,7 +28,7 @@
 <div class="wrap">
   <nav class="top" aria-label="Các trang">
     <strong>Nhóm 08, Học sâu IUH</strong>
-    <a href="index.html" aria-current="page">Chấm điểm</a><a href="dai-quan-sat.html">Đài quan sát</a><a href="#mo-hinh">Mô hình</a>
+    <a href="index.html" aria-current="page">Chấm điểm</a><a href="dai-quan-sat.html">Đài quan sát</a><a href="hoc-ba.html">Học bạ</a><a href="do-vui.html">Đố vui</a><a href="#mo-hinh">Mô hình</a>
     <a data-repo href="#">Mã nguồn</a>
   </nav>
 
@@ -42,20 +42,38 @@
     <div class="write">
       <label for="text">Bình luận</label>
       <textarea id="text" maxlength="1000" spellcheck="false"></textarea>
-      <div class="samples" id="samples" aria-label="Câu mẫu"></div>
+      <div class="samples" id="samples" role="group" aria-label="Câu mẫu"></div>
+      <p class="small soft" id="actual" role="status"></p>
       <div class="stack" style="gap:6px">
         <h2 class="h3" id="marked-title">Từ ảnh hưởng đến điểm</h2>
-        <div class="marked" id="marked" aria-live="polite"></div>
-        <div class="legend"><span><i style="background:var(--good)"></i>kéo điểm lên</span><span><i style="background:var(--bad)"></i>kéo điểm xuống</span></div>
+        <div class="marked" id="marked" role="group" aria-labelledby="marked-title"></div>
+        <p class="small soft" id="changes" role="status"></p>
+        <div class="legend" id="stroke-legend"></div>
+      </div>
+      <div class="stack" id="common-box" style="gap:6px" hidden>
+        <h2 class="h3">Chuyện bị chê trong câu này</h2>
+        <ul class="plain small" id="common"></ul>
       </div>
     </div>
     <div class="grade" id="grade"></div>
   </div>
 
-  <div class="invite">
-    <h2>Người Việt chê app học ngoại ngữ vì điều gì?</h2>
-    <p>Mô hình đã đọc 623 nghìn bình luận về 20 ứng dụng từ 2019 đến nay. Xem app nào bị chê nhiều, vì sao, và những đợt người dùng nổi giận.</p>
-    <a class="btn main" href="dai-quan-sat.html">Mở đài quan sát</a>
+  <div class="invites">
+    <div class="invite">
+      <h2>Người Việt chê app học ngoại ngữ vì điều gì?</h2>
+      <p>Mô hình đã đọc 623 nghìn bình luận về 20 ứng dụng từ 2019 đến nay. Xem app nào bị chê nhiều, vì sao, và những đợt người dùng nổi giận.</p>
+      <a class="btn main" href="dai-quan-sat.html">Mở đài quan sát</a>
+    </div>
+    <div class="invite">
+      <h2>Học bạ của từng app</h2>
+      <p>Điểm ba môn qua tám năm, xếp loại và lời phê cho 20 ứng dụng.</p>
+      <a class="btn" href="hoc-ba.html">Xem học bạ</a>
+    </div>
+    <div class="invite">
+      <h2>Bạn đoán số sao giỏi hơn AI không?</h2>
+      <p>Mười bình luận thật, đoán xem người viết cho mấy sao.</p>
+      <a class="btn" href="do-vui.html">Làm thử một đề</a>
+    </div>
   </div>
 
   <section id="lo">
@@ -74,7 +92,7 @@
         <span id="status" class="small soft" role="status"></span>
       </div>
       <div id="summary"></div>
-      <div class="scroll" id="results"></div>
+      <div class="scroll" id="results" tabindex="0" role="region" aria-label="Kết quả từng câu"></div>
     </div>
   </section>
 
@@ -151,6 +169,7 @@
 <script defer src="model.js"></script>
 <script defer src="weights.js"></script>
 <script defer src="stats.js"></script>
+<script defer src="topics.js"></script>
 <script defer src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đoán số sao: bạn hay AI giỏi hơn?</title>
+<meta name="description" content="Mười bình luận thật về app học ngoại ngữ. Đoán người viết cho mấy sao và thi với mô hình AI.">
+<link rel="canonical" href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/do-vui.html">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#16231f" media="(prefers-color-scheme:dark)">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Đoán số sao: bạn hay AI giỏi hơn?">
+<meta property="og:description" content="Mười bình luận thật về app học ngoại ngữ. Đoán người viết cho mấy sao và thi với mô hình AI.">
+<meta property="og:url" content="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/do-vui.html">
+<meta property="og:image" content="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/icons/og-do-vui.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Một bình luận thật và năm ngôi sao để đoán, bên cạnh là điểm của người chơi và của AI">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="top" aria-label="Các trang">
+    <strong>Nhóm 08, Học sâu IUH</strong>
+    <a href="index.html">Chấm điểm</a><a href="dai-quan-sat.html">Đài quan sát</a><a href="hoc-ba.html">Học bạ</a><a href="do-vui.html" aria-current="page">Đố vui</a><a href="index.html#mo-hinh">Mô hình</a>
+    <a data-repo href="#">Mã nguồn</a>
+  </nav>
+
+  <header class="intro">
+    <h1>Đoán số sao: bạn hay AI giỏi hơn?</h1>
+    <p>Đọc một bình luận thật trên Google Play rồi đoán người viết cho mấy sao. AI cũng chỉ thấy đúng câu đó. Đoán trúng được 2 điểm, lệch một sao được 1 điểm.</p>
+  </header>
+
+  <main>
+  <div class="quiz" id="quiz"></div>
+  <section>
+    <div class="head"><h2>AI đoán bằng cách nào</h2></div>
+    <ul class="notes">
+      <li>Mô hình chấm ba khía cạnh như ở trang chấm điểm, lấy trung bình những khía cạnh được nhắc tới rồi đổi ra số sao. <span id="pool"></span> câu trong bộ đề không nằm trong dữ liệu đã gán nhãn. AI có thể đã gặp câu đó khi học lại từ mô hình lớn, nhưng chưa bao giờ được cho biết số sao.</li>
+      <li>Tính trên cả bộ đề, AI được trung bình <span id="ai-mean"></span> trên 10 điểm. Số sao là cảm tính, cùng một lời khen mà người cho 4, người cho 5, nên khó ai được điểm tuyệt đối.</li>
+      <li>Câu trong bộ đề được bốc ngẫu nhiên, mỗi mức sao một lượng gần bằng nhau. Câu tục, câu không có nghĩa và câu mà số sao trái hẳn nội dung đã được bỏ ra.</li>
+    </ul>
+  </section>
+  </main>
+
+  <footer class="foot small">
+    <p>Nguyễn Lê Nguyên Khánh, Huỳnh Quốc Anh, Trần Quang Hưng. Giảng viên hướng dẫn: TS. Đặng Thị Phúc.</p>
+    <p class="soft">Đồ án học tập. Không liên kết với các ứng dụng được nhắc tới. <a data-repo href="#">Xem mã nguồn trên GitHub</a></p>
+  </footer>
+</div>
+<div id="tip" role="status"></div>
+<script defer src="ui.js"></script>
+<script defer src="model.js"></script>
+<script defer src="weights.js"></script>
+<script defer src="quiz.js"></script>
+<script defer src="do-vui.js"></script>
+</body>
+</html>

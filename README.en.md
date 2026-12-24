@@ -11,9 +11,11 @@
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-TF--IDF-F7931E?logo=scikitlearn&logoColor=white)
 ![Web](https://img.shields.io/badge/Web-GitHub%20Pages-222?logo=github&logoColor=white)
 
-### [Open the observatory](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html) · [Score a review](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/)
+### [Score a review](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/) · [Observatory](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html) · [Report cards](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/hoc-ba.html) · [Quiz](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/do-vui.html)
 
-<a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html"><img src="assets/observatory-demo.png" width="860" alt="Quarterly heatmap of low ratings for 20 language apps"></a>
+<a href="https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html#co-may"><img src="assets/time-machine.gif" width="860" alt="Twenty apps moving from 2019 to 2026 towards more talk of cost and more low ratings"></a>
+
+<sub>Each circle is an app. Further right: more reviews mention cost. Higher up: more 1–2 star ratings.</sub>
 
 </div>
 
@@ -21,12 +23,20 @@ A star rating does not say whether a user is talking about the **lessons**, the 
 
 It started as a Deep Learning course project at the Industrial University of Ho Chi Minh City.
 
+| Page | What it does |
+|---|---|
+| **Score a review** | Type a review or open a CSV and get a 1–5 score per aspect. A red pen underlines the words that pull a score down; click a word to strike it out and watch the score change |
+| **Observatory** | A time machine of 20 apps, quarterly ratings, complaint topics, review storms, side-by-side comparison, CSV export |
+| **Report cards** | Each app graded on lessons, app and cost over eight years, with an overall grade and a downloadable image |
+| **Quiz** | Read a real review, guess its star rating, and play against the model |
+
 ## Highlights
 
 - **A 0.9 MB model that matches a 372 MB transformer.** ViSoBERT is fine-tuned on 20,342 labelled reviews, then labels 341,975 new ones to teach a small network that runs in the browser. Macro F1 on three levels: **72.8** against 71.8 for ViSoBERT.
 - **An evaluation without leakage.** The first version of this project duplicated data before splitting it, so 79% of its test sentences were also in training. The same SVM drops from 64.1% to 54.0% on unseen text. All results here use a split by content.
 - **An independent check.** On about 325,000 new reviews, model scores separate 4–5 star from 1–2 star ratings with an AUC of **0.938**. Stars were never used in training.
 - **Robust to typing without accents.** Accuracy on accent-stripped test reviews rose from 49.8% to 63.6% (five levels), at the same model size.
+- **A clear trend.** Across 14 apps present since 2019, the average share of reviews mentioning cost rose from 5% to 15%, and the share of 1–2 star ratings from 5% to 17%.
 - **Automatic detection of review storms.** In August 2022, Quizlet's share of 1–2 star reviews jumped from 4% to 72% after an update moved familiar study modes behind a paywall, according to its reviewers.
 
 ## Results
@@ -62,7 +72,7 @@ Labels are the ceiling here: identical reviews received the same label only 72% 
 1. Reviews are normalised (slang, emoji, stretched letters) and split so that identical texts stay in one set.
 2. ViSoBERT learns three aspects jointly, each with six classes: not mentioned, or a score from 1 to 5.
 3. Its probabilities on unlabelled reviews become soft labels for a TF-IDF network with 24 hidden units, stored as int8.
-4. The same weights run in Python and JavaScript. Tests compare both on 60 sentences.
+4. The same weights run in Python and JavaScript. Tests compare scores on 60 sentences and complaint topics on more than 700.
 5. Monthly low-rating shares are compared with the previous six months by a two-proportion test (z > 4).
 
 ## Quick start
