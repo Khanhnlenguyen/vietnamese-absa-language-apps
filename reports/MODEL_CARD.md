@@ -88,6 +88,8 @@ Phù hợp để tổng hợp xu hướng trên nhiều bình luận, tìm nhanh
 
 Không phù hợp để quyết định dựa trên một bình luận riêng lẻ, đánh giá con người, hoặc áp dụng cho lĩnh vực khác mà không kiểm tra lại.
 
+Mã nguồn theo giấy phép MIT. Riêng trọng số được học từ ViSoBERT, mô hình được tác giả phát hành theo AGPL-3.0 và cho mục đích nghiên cứu, nên chỉ nên dùng để học tập và nghiên cứu.
+
 ## Điểm yếu đã biết
 
 - Hay nhầm điểm 4 với 5, vì chính nhãn dữ liệu cũng không nhất quán ở ranh giới này.

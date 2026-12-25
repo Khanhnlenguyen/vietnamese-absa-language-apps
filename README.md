@@ -13,6 +13,7 @@ Tiếng Việt · [English](README.en.md)
 ![PyTorch](https://img.shields.io/badge/PyTorch-ViSoBERT-EE4C2C?logo=pytorch&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-TF--IDF-F7931E?logo=scikitlearn&logoColor=white)
 ![Web](https://img.shields.io/badge/Web-GitHub%20Pages-222?logo=github&logoColor=white)
+[![Giấy phép MIT](https://img.shields.io/badge/Gi%E1%BA%A5y%20ph%C3%A9p-MIT-0b63ce)](LICENSE)
 
 ### [Chấm thử một bình luận](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/) · [Đài quan sát](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html) · [Học bạ](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/hoc-ba.html) · [Đố vui](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/do-vui.html)
 
@@ -38,7 +39,7 @@ Số sao trên Google Play không cho biết người dùng đang nói về **b�
 4. [Dữ liệu](#dữ-liệu)
 5. [Kết quả mô hình](#kết-quả-mô-hình): [sai ở đâu](#mô-hình-sai-ở-đâu), [các thử nghiệm](#các-thử-nghiệm), [so với báo cáo đầu tiên](#vì-sao-điểm-thấp-hơn-báo-cáo-đầu-tiên)
 6. [Cài đặt](#cài-đặt) và [chạy lại từ đầu](#chạy-lại-từ-đầu)
-7. [Cấu trúc](#cấu-trúc), [hạn chế](#hạn-chế), [nhóm thực hiện](#nhóm-thực-hiện)
+7. [Cấu trúc](#cấu-trúc), [hạn chế](#hạn-chế), [nhóm thực hiện](#nhóm-thực-hiện), [giấy phép](#giấy-phép)
 
 ## Bốn trang web
 
@@ -475,7 +476,8 @@ pytest                                                         # cần thêm Nod
 │   └── MODEL_CARD.md, DATA_CARD.md, BAN_DAU.md
 ├── data/                    Dữ liệu đã gán nhãn
 ├── notebooks/, slides/, models/   Notebook, slide và tokenizer của bản đầu
-└── assets/                  Ảnh và ảnh động trong README
+├── assets/                  Ảnh và ảnh động trong README
+└── LICENSE                  Giấy phép MIT
 ```
 
 `notebooks/Crawl_Data.ipynb` đọc khóa Gemini từ biến môi trường `GOOGLE_API_KEY`. Không ghi khóa trực tiếp vào notebook.
@@ -496,11 +498,22 @@ Nguyễn Lê Nguyên Khánh, Huỳnh Quốc Anh, Trần Quang Hưng. Lớp DHKHM
 
 Giảng viên hướng dẫn: TS. Đặng Thị Phúc. Môn Học sâu.
 
+## Giấy phép
+
+Mã nguồn phát hành theo [giấy phép MIT](LICENSE): ai cũng được dùng, sửa và chia sẻ, miễn là giữ lại dòng bản quyền. Một số phần đi kèm có điều kiện riêng:
+
+| Phần | Điều kiện |
+|---|---|
+| Mã nguồn, biểu đồ và tài liệu của nhóm | MIT |
+| Bình luận trong `data/` và câu trích trên web | Thuộc về người viết trên Google Play, chỉ nên dùng để học tập và nghiên cứu |
+| Trọng số trong `docs/weights.js` | Học từ [ViSoBERT](https://huggingface.co/uitnlp/visobert), mô hình được tác giả phát hành theo AGPL-3.0 và cho mục đích nghiên cứu, nên chỉ nên dùng để học tập và nghiên cứu |
+| Phông chữ trong `docs/fonts/` | SIL Open Font License 1.1 |
+
 ## Tham khảo
 
 - Nguyen và cộng sự (2023). *ViSoBERT: A Pre-Trained Language Model for Vietnamese Social Media Text Processing.* EMNLP 2023. [Mô hình](https://huggingface.co/uitnlp/visobert)
 - Nguyen, D. Q., & Nguyen, A. T. (2020). *PhoBERT: Pre-trained language models for Vietnamese.* Findings of EMNLP 2020.
 - Hinton, G., Vinyals, O., & Dean, J. (2015). *Distilling the Knowledge in a Neural Network.* arXiv:1503.02531.
-- Phông chữ [Lexend](https://www.lexend.com/) và [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand), giấy phép SIL Open Font License 1.1.
+- Phông chữ [Lexend](https://www.lexend.com/) và [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand).
 
 Dự án phục vụ học tập, không liên kết với các ứng dụng được nhắc tới. Nội dung bình luận thuộc về người dùng đã đăng trên Google Play.

@@ -1,2 +1,11 @@
 * -text
 *.md linguist-detectable=false
+
+# Thanh ngôn ngữ trên GitHub: tính mã Python và mã trang web,
+# không tính notebook của bản đầu và các tệp dữ liệu do script sinh ra.
+*.ipynb linguist-documentation
+docs/** linguist-documentation=false
+docs/weights.js linguist-generated
+docs/observatory.js linguist-generated
+docs/quiz.js linguist-generated
+docs/stats.js linguist-generated

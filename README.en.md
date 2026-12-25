@@ -13,6 +13,7 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-ViSoBERT-EE4C2C?logo=pytorch&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-TF--IDF-F7931E?logo=scikitlearn&logoColor=white)
 ![Web](https://img.shields.io/badge/Web-GitHub%20Pages-222?logo=github&logoColor=white)
+[![MIT license](https://img.shields.io/badge/License-MIT-0b63ce)](LICENSE)
 
 ### [Score a review](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/) · [Observatory](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/dai-quan-sat.html) · [Report cards](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/hoc-ba.html) · [Quiz](https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/do-vui.html)
 
@@ -168,4 +169,12 @@ More detail, in Vietnamese: [model card](reports/MODEL_CARD.md) and [data card](
 
 Nguyễn Lê Nguyên Khánh, Huỳnh Quốc Anh, Trần Quang Hưng. Supervisor: Dr. Đặng Thị Phúc.
 
-This is a study project, not affiliated with any of the apps. Reviews belong to the people who posted them on Google Play.
+## License
+
+Code, charts and documentation are released under the [MIT license](LICENSE). Some parts carry their own terms:
+
+- **Reviews** in `data/` and quoted on the website belong to the people who posted them on Google Play. Use them for study and research only.
+- **Model weights** in `docs/weights.js` were distilled from [ViSoBERT](https://huggingface.co/uitnlp/visobert), which its authors release under AGPL-3.0 for research purposes. Use them for study and research only.
+- **Fonts** in `docs/fonts/` are under the SIL Open Font License 1.1.
+
+This is a study project, not affiliated with any of the apps.
