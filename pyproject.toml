@@ -8,8 +8,9 @@ license-files = ["LICENSE"]
 dependencies = ["numpy", "pandas", "scikit-learn"]
 
 [project.optional-dependencies]
-train = ["torch", "transformers", "sentencepiece", "protobuf", "matplotlib", "fonttools", "brotli"]
-observatory = ["google-play-scraper", "pyarrow", "scipy", "matplotlib", "fonttools", "brotli"]
+train = ["torch", "transformers", "sentencepiece", "protobuf"]
+observatory = ["google-play-scraper", "pyarrow", "scipy"]
+notebook = ["jupyter", "matplotlib", "seaborn", "wordcloud", "graphviz"]
 dev = ["pytest", "ruff"]
 
 [build-system]

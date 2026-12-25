@@ -1,11 +1,8 @@
 <div align="center">
 
-<h1>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/cover-dark.svg">
-  <img src="reports/figures/cover.svg" alt="Đài quan sát app học ngoại ngữ: AI đọc 623.000 bình luận tiếng Việt để biết người học khen gì, chê gì, và từ khi nào" width="100%">
-</picture>
-</h1>
+<h1>Đài quan sát app học ngoại ngữ</h1>
+
+Phân tích cảm xúc theo khía cạnh trên 622.691 bình luận Google Play tiếng Việt
 
 Tiếng Việt · [English](README.en.md)
 
@@ -114,15 +111,19 @@ Ví dụ mô hình chấm thật:
 
 ## Phát hiện chính
 
-**1. Phải trả tiền và lỗi là hai lý do bị chê nhiều nhất.** Trong 20 app, chuyện trả tiền đứng đầu ở 9 app, lỗi và lag đứng đầu ở 8 app. Ô có khung là lý do số một của app đó.
+**1. Phải trả tiền và lỗi là hai lý do bị chê nhiều nhất.** Trong 20 app, chuyện trả tiền đứng đầu ở 9 app, lỗi và lag đứng đầu ở 8 app. Số trong ô là phần trăm lời chê của app đó có nhắc tới chủ đề.
 
 ![Mỗi app bị chê vì chuyện gì](reports/figures/complaint_topics.png)
 
 **2. Người ta bớt chê lỗi, chuyển sang chê tiền.** Ở 11 app năm nào cũng có đủ lời chê để so, tỷ lệ lời chê nhắc chuyện phải trả tiền tăng từ 14% lên 28%, trong khi chuyện lỗi giảm từ 18% xuống 11%. Chiều này đúng ở 10/11 app với chuyện trả tiền và 8/11 app với chuyện lỗi.
 
-![Từng chủ đề bị chê thay đổi thế nào từ 2019 đến 2026](reports/figures/topic_trends.png)
+![Sáu chủ đề bị chê nhiều nhất từ 2019 đến 2026](reports/figures/topic_trends.png)
 
-**3. Người dùng nói về tiền nhiều hơn và khó tính hơn.** Trung bình của 14 app có mặt từ năm 2019, tỷ lệ bình luận nhắc tới chi phí tăng từ 5% lên 15%, tỷ lệ cho 1–2 sao tăng từ 5% lên 17%.
+Đủ 11 chủ đề theo từng năm:
+
+<p align="center"><img src="reports/figures/topic_by_year.png" width="640" alt="Tỷ lệ lời chê theo chủ đề và năm"></p>
+
+**3. Người dùng nói về tiền nhiều hơn và khó tính hơn.** Trung bình của 14 app có mặt từ năm 2019, tỷ lệ bình luận nhắc tới chi phí tăng từ 5% lên 15%, tỷ lệ cho 1–2 sao tăng từ 5% lên 17%. Vùng mờ là khoảng tin cậy 95%, càng rộng thì các app càng khác nhau.
 
 ![Tỷ lệ nhắc tới chi phí, tỷ lệ 1–2 sao và điểm môn Chi phí theo năm](reports/figures/yearly_trends.png)
 
@@ -136,7 +137,7 @@ Ví dụ mô hình chấm thật:
 
 **6. Chỉ nhìn số sao sẽ bỏ sót khoảng 3/10 lời chê.** Nhiều người vẫn cho 4–5 sao rồi mới viết điều họ không hài lòng. Biểu đồ dưới là tỷ lệ bình luận có lời chê ở từng mức sao.
 
-![Lời chê theo số sao](reports/figures/hidden_complaints.png)
+<p align="center"><img src="reports/figures/hidden_complaints.png" width="600" alt="Tỷ lệ bình luận có lời chê theo số sao"></p>
 
 **7. Không phải đợt chê nào cũng do app tệ đi.** Ngày 11/4/2022, Duolingo nhận 252 đánh giá 1–2 sao, trong đó nhiều người đùa theo trào lưu chú cú đe dọa ai bỏ học. LingoDeer cũng từng nhận 65 đánh giá thấp trong một ngày, một số người nhắc tới một video TikTok.
 
@@ -217,10 +218,7 @@ Toàn cảnh theo quý. Ô trắng là quý có dưới 20 bình luận:
 
 ViSoBERT là mô hình ngôn ngữ lớn, hiểu tốt tiếng Việt trên mạng xã hội nhưng nặng gần 400 MB nên không chạy được trên trang web. Vì vậy nó đóng vai **thầy**: học từ câu đã gán nhãn, chấm thật nhiều câu mới, rồi dạy lại cho một mô hình **trò** đủ nhẹ.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/system-overview-dark.svg">
-  <img src="reports/figures/system-overview.svg" alt="Bình luận đã gán nhãn dạy ViSoBERT. ViSoBERT chấm 623.000 bình luận mới, kết quả dùng để dạy mô hình nhỏ chạy trên web và để tổng hợp thành đài quan sát" width="100%">
-</picture>
+<p align="center"><img src="reports/figures/system-overview.png" width="560" alt="Bình luận đã gán nhãn dùng để huấn luyện ViSoBERT. ViSoBERT chấm 623.000 bình luận mới, kết quả dùng để dạy mô hình nhỏ chạy trên web và để tổng hợp thành đài quan sát"></p>
 
 | Chặng | Đầu vào | Đầu ra | Thời gian đã chạy |
 |---|---|---|--:|
@@ -230,14 +228,9 @@ ViSoBERT là mô hình ngôn ngữ lớn, hiểu tốt tiếng Việt trên mạ
 | 4. Dạy trò | câu có nhãn và 341.975 câu thầy đã chấm | mô hình 480.474 tham số, nén còn 0,9 MB | khoảng 3 phút |
 | 5. Tổng hợp | điểm, số sao, ngày viết | xu hướng, chủ đề, đợt chê, học bạ | vài phút |
 
-Khi bạn gõ một câu, mô hình trò làm năm việc:
+Khi bạn gõ một câu, mô hình trò xử lý như sau:
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/review-scorer-pipeline-dark.svg">
-  <img src="reports/figures/review-scorer-pipeline.svg" alt="Một bình luận đi qua năm bước: gõ, chuẩn hóa, tách cụm, 24 nơron, ra điểm cho bài học, ứng dụng và chi phí" width="100%">
-</picture>
-
-Cả hai hình đều vẽ từ số liệu thật: số bình luận từng tháng, màu của từng app, độ chú ý giữa các từ trong ViSoBERT, nơron và xác suất của đúng câu ví dụ. Hình được tạo bằng [`scripts/make_diagrams.py`](scripts/make_diagrams.py), chạy lại là có hình mới theo dữ liệu mới.
+<p align="center"><img src="reports/figures/review-scorer-pipeline.png" width="560" alt="Một bình luận đi qua các bước: chuẩn hóa, TF-IDF, lớp ẩn 24 nơron, softmax, ra điểm cho bài học, ứng dụng và chi phí"></p>
 
 Bước chuẩn hóa giúp mô hình đọc được cách viết trên mạng:
 
@@ -258,7 +251,7 @@ Những điểm đáng chú ý trong cách làm:
 - **Python và web cho cùng kết quả.** Kiểm thử tự động đối chiếu điểm của hai phía trên 60 câu và chủ đề trên hơn 700 câu.
 - **Lời phê không do AI sinh văn bản viết.** Câu chữ được ghép theo mẫu từ điểm số và chủ đề, nên luôn khớp với số liệu.
 
-Chi tiết: [thẻ mô hình](reports/MODEL_CARD.md) và [thẻ dữ liệu](reports/DATA_CARD.md).
+Chi tiết: [thẻ mô hình](reports/MODEL_CARD.md) và [thẻ dữ liệu](reports/DATA_CARD.md). Mọi biểu đồ và sơ đồ trong trang này được vẽ bằng seaborn, matplotlib và Graphviz trong [`notebooks/Truc_quan_hoa.ipynb`](notebooks/Truc_quan_hoa.ipynb).
 
 ## Dữ liệu
 
@@ -275,15 +268,27 @@ Thu thập ngày 23/12/2026. Nửa sau của giai đoạn này chủ yếu là b
 
 ### Bộ đã gán nhãn
 
-Mỗi bình luận có ba nhãn: `1` rất tệ, `2` tệ, `3` bình thường, `4` tốt, `5` rất tốt, `-1` không nhắc tới.
+Mỗi bình luận có ba nhãn: `1` rất tệ, `2` tệ, `3` bình thường, `4` tốt, `5` rất tốt, `-1` không nhắc tới (đổi thành `0` khi huấn luyện).
+
+![Đọc dữ liệu trong notebook](assets/notebook-data.png)
 
 ![Phân bố nhãn](reports/figures/label_distribution.png)
 
+Phần lớn bình luận rất ngắn, một nửa có tối đa 4 từ:
+
+<p align="center"><img src="reports/figures/text_length.png" width="640" alt="Phân bố độ dài bình luận"></p>
+
+Cảm xúc của từng app:
+
 ![Cảm xúc theo ứng dụng](reports/figures/app_sentiment.png)
 
-Những từ xuất hiện nhiều hơn hẳn khi chê so với khi khen, và ngược lại. Phần trăm là tỷ lệ bình luận trong nhóm có chứa từ đó:
+Từ hay gặp trong câu khen và câu chê, sau khi bỏ từ đệm:
 
-![Từ hay gặp khi chê và khi khen ở từng khía cạnh](reports/figures/keywords.png)
+![Đám mây từ của câu khen và câu chê](reports/figures/wordcloud.png)
+
+Những cụm hai từ xuất hiện khi chê nhiều hơn khi khen, và ngược lại. Trục ngang là tỷ lệ câu trong nhóm có chứa cụm đó:
+
+![Cụm từ hay gặp khi chê và khi khen ở từng khía cạnh](reports/figures/keywords.png)
 
 Cách chia để huấn luyện và kiểm tra:
 
@@ -323,9 +328,14 @@ Các tệp trong `data/`:
 
 ![So sánh các mô hình](reports/figures/model_comparison.png)
 
+Chạy lại Logistic Regression ngay trong [notebook](notebooks/Truc_quan_hoa.ipynb) cho ra đúng số đã lưu:
+
+![Huấn luyện lại Logistic Regression trong notebook](assets/notebook-train.png)
+
 **Mô hình nhỏ trên web đạt kết quả ngang ViSoBERT**, dù ít tham số hơn khoảng 200 lần. So trên cùng các câu, F1 chênh +1,1 điểm (khoảng tin cậy 95%: +0,0 đến +2,2), tức là gần như ngang nhau.
 
 ![Số tham số và điểm của từng mô hình](reports/figures/size_vs_score.png)
+
 
 | Mô hình | Cách đọc câu | Tham số | Thời gian học |
 |---|---|--:|--:|
@@ -339,7 +349,7 @@ Các tệp trong `data/`:
 
 **Chi phí là khía cạnh khó nhất**, vì rất ít bình luận nhắc tới nó. Đây cũng là khía cạnh duy nhất mà ViSoBERT hơn mô hình nhỏ.
 
-![Điểm theo từng khía cạnh](reports/figures/aspect_scores.png)
+<p align="center"><img src="reports/figures/aspect_scores.png" width="600" alt="F1 theo từng khía cạnh"></p>
 
 **Kiểm chứng độc lập bằng số sao.** Số sao không hề được dùng khi huấn luyện, nên có thể dùng để kiểm tra. Trên khoảng 325.000 bình luận mới, điểm của mô hình web phân biệt đánh giá 4–5 sao với 1–2 sao có AUC **0,938**, của ViSoBERT là **0,934** (1 là hoàn hảo, 0,5 là đoán mò). Hai biểu đồ dưới dùng điểm do ViSoBERT chấm.
 
@@ -354,6 +364,10 @@ Các tệp trong `data/`:
 - **Gõ không dấu vẫn chấm được.** Trước khi học thêm câu bỏ dấu, độ chính xác 5 mức trên bản bỏ dấu của tập kiểm tra chỉ là 49,8%. Bây giờ là 63,6%, còn câu gốc là 64,3% (đo trước khi nén trọng số).
 - **Mức chắc chắn đáng tin.** Mô hình nói chắc bao nhiêu thì đúng gần bấy nhiêu, lệch trung bình 1,7 điểm phần trăm.
 
+Thử vài câu trong notebook:
+
+![Chấm thử vài câu trong notebook](assets/notebook-predict.png)
+
 Vài câu chấm sai thật trong tập kiểm tra:
 
 | Bình luận | Khía cạnh | Nhãn | Mô hình | Nhận xét |
@@ -364,9 +378,13 @@ Vài câu chấm sai thật trong tập kiểm tra:
 | *Dùng miễn phí cũng khá ok* | Chi phí | 5 | 2 | Hay gặp "miễn phí" trong câu đòi miễn phí |
 | *Mình hủy đăng kí lâu rồi mà sao nó vẫn trừ tiền tài khoản mình thế* | Ứng dụng | 5 | 1 | **Nhãn sai, mô hình đúng** |
 
-Ma trận nhầm lẫn cho biết với mỗi nhãn thật (hàng), mô hình đoán thành gì (cột). Ô trên đường chéo càng đậm càng tốt. Mức 4 hay bị đoán thành 5, vì chính người gán nhãn cũng khó phân biệt hai mức này.
+Ma trận nhầm lẫn cho biết với mỗi nhãn thật (hàng), mô hình đoán thành gì (cột). Nhãn 0 là không nhắc tới. Ô trên đường chéo càng đậm càng tốt. Mức 4 hay bị đoán thành 5, vì chính người gán nhãn cũng khó phân biệt hai mức này.
 
 ![Ma trận nhầm lẫn](reports/figures/confusion_matrix.png)
+
+Báo cáo chi tiết theo từng nhãn, đếm trên mọi dòng của tập kiểm tra và tính cả nhãn "không nhắc tới", nên khác bảng ở đầu mục:
+
+![Classification report trong notebook](assets/notebook-report.png)
 
 ### Các thử nghiệm
 
@@ -395,7 +413,7 @@ Quá trình huấn luyện các mạng sâu. ViSoBERT chỉ cần ba vòng đã 
 
 Bản đầu của đồ án báo cáo SVM đạt 64,5% và PhoBERT đạt 69,3%. Khi rà lại, dữ liệu đã được nhân bản **trước** khi chia tập, nên 79% câu kiểm tra nằm sẵn trong tập huấn luyện.
 
-![Ảnh hưởng của rò rỉ dữ liệu](reports/figures/leakage.png)
+<p align="center"><img src="reports/figures/leakage.png" width="640" alt="Accuracy trước và sau khi sửa lỗi rò rỉ dữ liệu"></p>
 
 Cùng mô hình SVM đó, khi gặp câu mới chỉ còn 54,0%. Biểu đồ này đếm theo từng dòng như bản đầu, nên lệch nhẹ so với bảng trên. Số liệu gốc và các lỗi đã sửa nằm ở [reports/BAN_DAU.md](reports/BAN_DAU.md).
 
@@ -403,7 +421,7 @@ Cùng mô hình SVM đó, khi gặp câu mới chỉ còn 54,0%. Biểu đồ n�
 
 Nhãn trong dữ liệu không hoàn toàn nhất quán. Với những câu lặp lại giống hệt nhau, nhãn chỉ trùng với nhãn phổ biến nhất **72%** số lần: "ok" lúc là 3 điểm, lúc là 4 điểm. Vì vậy nhóm 3 mức đáng tin hơn thang 5 mức khi dùng thực tế.
 
-![Cùng một câu nhưng nhãn khác nhau](reports/figures/label_noise.png)
+<p align="center"><img src="reports/figures/label_noise.png" width="640" alt="Tỷ lệ từng điểm được gán cho cùng một câu"></p>
 
 ## Cài đặt
 
@@ -428,7 +446,7 @@ Xem web trên máy: mở `docs/index.html` bằng trình duyệt.
 ### Chạy lại từ đầu
 
 ```bash
-pip install -e ".[train,observatory,dev]"
+pip install -e ".[train,observatory,notebook,dev]"
 
 # 1. Thí nghiệm trên dữ liệu đã gán nhãn
 python scripts/run_experiments.py                              # khoảng 5 phút trên CPU
@@ -439,14 +457,16 @@ python scripts/crawl_reviews.py                                # khoảng 30 ph�
 python scripts/score_reviews.py --weights visobert.pt.best     # khoảng 45 phút trên CPU
 python scripts/build_observatory.py
 
-# 3. Mô hình web, số liệu và biểu đồ
+# 3. Mô hình web và số liệu
 python scripts/distill.py
 python scripts/export_web.py --model-only                      # nén trọng số cho web
 python scripts/analyze_errors.py
 python scripts/export_web.py
 python scripts/build_quiz.py                                   # bộ câu đố đoán số sao
-python scripts/make_figures.py
-python scripts/make_diagrams.py                                # bìa và sơ đồ SVG có chuyển động
+
+# 4. Vẽ lại mọi hình trong README (cần cài Graphviz), hoặc mở notebook rồi bấm Run All
+jupyter nbconvert --to notebook --execute --inplace notebooks/Truc_quan_hoa.ipynb
+
 pytest                                                         # cần thêm Node.js để đối chiếu với web
 ```
 
@@ -468,15 +488,19 @@ pytest                                                         # cần thêm Nod
 │   ├── topics.py            Luật nhận diện 11 chủ đề bị chê
 │   ├── metrics.py           Chỉ số và khoảng tin cậy
 │   └── predict.py           Chấm một câu từ Python hoặc dòng lệnh
-├── scripts/                 Thu thập, huấn luyện, chưng cất, tổng hợp, vẽ biểu đồ
+├── scripts/                 Thu thập, huấn luyện, chưng cất, tổng hợp số liệu
 ├── tests/                   52 kiểm thử, gồm đối chiếu Python với JavaScript
 ├── reports/
-│   ├── figures/             22 biểu đồ PNG và 12 sơ đồ SVG
+│   ├── figures/             Biểu đồ và sơ đồ, vẽ từ notebooks/Truc_quan_hoa.ipynb
 │   ├── runs/                Kết quả và dự đoán của từng mô hình
 │   └── MODEL_CARD.md, DATA_CARD.md, BAN_DAU.md
 ├── data/                    Dữ liệu đã gán nhãn
-├── notebooks/, slides/, models/   Notebook, slide và tokenizer của bản đầu
-├── assets/                  Ảnh và ảnh động trong README
+├── notebooks/
+│   ├── Truc_quan_hoa.ipynb  Vẽ mọi biểu đồ và sơ đồ trong README
+│   ├── Nhom08_BaoCaoThuongKy02.ipynb   Notebook của bản đầu
+│   └── Crawl_Data.ipynb     Thu thập và gán nhãn dữ liệu của bản đầu
+├── slides/, models/         Slide và tokenizer của bản đầu
+├── assets/                  Ảnh chụp web, notebook và ảnh động trong README
 └── LICENSE                  Giấy phép MIT
 ```
 

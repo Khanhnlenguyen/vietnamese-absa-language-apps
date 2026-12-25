@@ -87,14 +87,17 @@ def test_documents_point_to_real_files(name):
         assert ((ROOT / name).parent / link.split("#")[0]).exists(), link
 
 
-def test_diagrams_are_well_formed_and_script_free():
-    from xml.etree import ElementTree
-
-    files = [f"{n}{lang}{theme}.svg" for n in ("cover", "system-overview", "review-scorer-pipeline") for lang in ("", ".en") for theme in ("", "-dark")]
-    for name in files:
-        svg = (ROOT / "reports/figures" / name).read_text(encoding="utf-8")
-        ElementTree.fromstring(svg)
-        assert "<script" not in svg and not re.search(r'(?:href|src)="(?!#)', svg), f"{name} gọi tới tệp ngoài"
+def test_figures_come_from_the_notebook():
+    """Notebook đã chạy hết không lỗi, và mọi hình trong README đều do nó vẽ ra."""
+    cells = json.loads((ROOT / "notebooks/Truc_quan_hoa.ipynb").read_text(encoding="utf-8"))["cells"]
+    code = [c for c in cells if c["cell_type"] == "code"]
+    assert all(c["execution_count"] for c in code)
+    assert not [o for c in code for o in c["outputs"] if o["output_type"] == "error"]
+    source = "\n".join("".join(c["source"]) for c in code)
+    drawn = set(re.findall(r'\b(?:luu|so_do)\("([\w.-]+)"', source))
+    used = {name for f in ("README.md", "README.en.md") for name in re.findall(r"reports/figures/([\w.-]+)\.png", (ROOT / f).read_text(encoding="utf-8"))}
+    assert used <= drawn
+    assert drawn == {p.stem for p in (ROOT / "reports/figures").glob("*.png")}
 
 
 @pytest.mark.parametrize("name", ["README.md", "README.en.md"])

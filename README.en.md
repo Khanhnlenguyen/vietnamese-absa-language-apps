@@ -1,11 +1,8 @@
 <div align="center">
 
-<h1>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/cover.en-dark.svg">
-  <img src="reports/figures/cover.en.svg" alt="Language App Observatory: what Vietnamese learners praise and complain about in 20 language apps, read from 623,000 Google Play reviews" width="100%">
-</picture>
-</h1>
+<h1>Language App Observatory</h1>
+
+Aspect-based sentiment analysis of 622,691 Vietnamese Google Play reviews
 
 [Tiếng Việt](README.md) · English
 
@@ -61,27 +58,27 @@ Chart text is in Vietnamese; captions explain each figure.
 
 ![Complaint topics by app](reports/figures/complaint_topics.png)
 
-<sub>Share of complaints per app (columns) that mention each topic (rows). Framed cells mark the top reason. Having to pay ("Phải trả tiền") leads in 9 apps, bugs ("Lỗi, văng, lag") in 8.</sub>
+<sub>Percentage of complaints per app (columns) that mention each topic (rows). Having to pay ("Phải trả tiền") leads in 9 apps, bugs ("Lỗi, văng, lag") in 8.</sub>
 
 ![Complaint topics over time](reports/figures/topic_trends.png)
 
-<sub>In 11 apps with enough complaints every year, complaints about paying grew from 14% to 28%, while complaints about bugs fell from 18% to 11%. Red: up by at least 3 points. Blue: down by at least 3 points.</sub>
+<sub>In 11 apps with enough complaints every year, complaints about paying grew from 14% to 28%, while complaints about bugs fell from 18% to 11%. "Phải trả tiền": having to pay. "Lỗi, văng, lag": bugs, crashes, lag. "Quảng cáo": ads. "Trừ tiền, hoàn tiền": billing. "Tài khoản, mất tiến độ": accounts. "Giới hạn lượt học": usage limits.</sub>
 
 ![Yearly trends](reports/figures/yearly_trends.png)
 
-<sub>Left: reviews that mention cost. Middle: 1–2 star reviews. Right: grade for cost, out of 10. Thick line: average of 14 apps. Thin lines: single apps.</sub>
+<sub>Left: reviews that mention cost. Middle: 1–2 star reviews. Right: grade for cost, out of 10. Average of 14 apps with 95% confidence bands.</sub>
 
 ![Report cards of 20 apps](reports/figures/report_cards.png)
 
-<sub>Grades out of 10 for lessons (blue), app (green) and cost (red). Fifteen of 20 apps score below 5 for cost.</sub>
+<sub>Grades out of 10 for lessons (green), app (orange) and cost (blue). Fifteen of 20 apps score below 5 for cost.</sub>
 
 ![Fifteen review storms](reports/figures/event_timeline.png)
 
-<sub>Share of 1–2 star reviews before (open circle) and during (filled circle) each storm. Bigger circles mean more low ratings.</sub>
+<sub>Percentage of 1–2 star reviews in the six months before (green) and during (orange) each storm.</sub>
 
 ![Low ratings by quarter](reports/figures/observatory_heatmap.png)
 
-<sub>Share of 1–2 star reviews per app and quarter. Black dots mark the storms.</sub>
+<sub>Percentage of 1–2 star reviews per app and quarter. Blank cells: fewer than 20 reviews.</sub>
 
 ## Results
 
@@ -102,7 +99,7 @@ Measured on 5,658 reviews with 3,731 distinct texts, none of them seen in traini
 
 ![Model size against score](reports/figures/size_vs_score.png)
 
-<sub>Parameters (log scale) against macro F1 on three levels. The distilled model is about 200 times smaller than ViSoBERT. Vertical bars: 95% confidence intervals.</sub>
+<sub>Parameters (log scale) against macro F1 on three levels. The distilled model is about 200 times smaller than ViSoBERT.</sub>
 
 ![Model scores against star ratings](reports/figures/stars_check.png)
 
@@ -110,7 +107,7 @@ Measured on 5,658 reviews with 3,731 distinct texts, none of them seen in traini
 
 ![Six ways to teach the small model](reports/figures/experiments.png)
 
-<sub>Accuracy on five levels for original reviews (blue) and the same reviews without accents (orange). The highlighted row runs on the web.</sub>
+<sub>Accuracy on five levels for original reviews (green) and the same reviews without accents (orange). The fourth row runs on the web.</sub>
 
 Labels are the ceiling here: identical reviews received the same label only 72% of the time, so three-level results are more dependable than exact scores.
 
@@ -120,17 +117,9 @@ Labels are the ceiling here: identical reviews received the same label only 72% 
 
 ## How it works
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/system-overview.en-dark.svg">
-  <img src="reports/figures/system-overview.en.svg" alt="Labelled reviews train ViSoBERT, which scores new reviews. Its scores teach a small web model and feed the observatory" width="100%">
-</picture>
+<p align="center"><img src="reports/figures/system-overview.en.png" width="560" alt="Labelled reviews train ViSoBERT, which scores new reviews. Its scores teach a small web model and feed the observatory"></p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/review-scorer-pipeline.en-dark.svg">
-  <img src="reports/figures/review-scorer-pipeline.en.svg" alt="A review goes through five steps: typing, normalising, splitting, 24 neurons, and scores for lessons, app and cost" width="100%">
-</picture>
-
-Both figures are drawn from real values: monthly review counts, app colours, ViSoBERT attention between words, and the neurons and probabilities of the sample sentence.
+Every chart and diagram is drawn in [`notebooks/Truc_quan_hoa.ipynb`](notebooks/Truc_quan_hoa.ipynb) with seaborn, matplotlib and Graphviz.
 
 1. Reviews are normalised (slang, emoji, stretched letters) and split so that identical texts stay in one set.
 2. ViSoBERT learns three aspects jointly, each with six classes: not mentioned, or a score from 1 to 5.
