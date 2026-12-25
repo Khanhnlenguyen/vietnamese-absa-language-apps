@@ -13,7 +13,11 @@
   const lowShare = (id) => sum(APPS[id].low) / APPS[id].n;
   const topicShare = (id, t) => sum(APPS[id].topics[t]) / sum(APPS[id].bad);
   const MEAN = Object.fromEntries(TOPICS.map((t) => [t, sum(IDS.map((id) => topicShare(id, t))) / IDS.length]));
-  const shade = (p, cap) => `color-mix(in oklab, var(--bad) ${Math.round(Math.min(1, p / cap) * 100)}%, var(--cell))`;
+  /* Càng nhiều lời chê thì càng đi từ kem sang cam rồi đỏ. */
+  const shade = (p, cap) => {
+    const k = Math.min(1, p / cap) * 2;
+    return k <= 1 ? `color-mix(in oklab, var(--bad-2) ${Math.round(k * 100)}%, var(--cell))` : `color-mix(in oklab, var(--bad) ${Math.round((k - 1) * 100)}%, var(--bad-2))`;
+  };
 
   $("total").textContent = num(O.total, 0);
   $("crawled").textContent = O.crawled.split("-").reverse().join("/");
@@ -42,7 +46,7 @@
     const box = $("book").parentElement;
     box.scrollLeft = box.scrollWidth; // màn hình hẹp: hiện những năm gần nhất trước
     if (!still) { $("book").classList.add("waiting"); seen(box, () => $("book").classList.replace("waiting", "go"), 0.1); }
-    $("ramp").style.background = `linear-gradient(90deg, var(--cell), var(--bad))`;
+    $("ramp").style.background = `linear-gradient(90deg, var(--cell), var(--bad-2), var(--bad))`;
   })();
 
   /* ---- chọn ứng dụng ---- */
@@ -151,7 +155,7 @@
     const a = APPS[current].aspects;
     $("aspects").replaceChildren(...Object.keys(ASPECT).map((k) => {
       const said = sum(a[k].said), bad = sum(a[k].bad), good = sum(a[k].good), track = el("div", { class: "track" });
-      [["tệ", bad, "--bad", "--page"], ["bình thường", said - bad - good, "--mid", "--ink"], ["tốt", good, "--good", "--page"]].forEach(([w, v, c, ink]) => {
+      [["tệ", bad, "--bad", "--page"], ["bình thường", said - bad - good, "--mid", "--on-mid"], ["tốt", good, "--good", "--page"]].forEach(([w, v, c, ink]) => {
         if (v) track.append(hint(el("span", { style: `flex:${v / said};background:var(${c});color:var(${ink})` }, v / said > 0.07 ? pct(v / said, 0) : ""), `${ASPECT[k]}, ${w}: ${num(v, 0)} bình luận (${pct(v / said)})`));
       });
       return el("div", { class: "bar" }, el("div", {}, ASPECT[k]), track, el("div", { class: "end" }, `${pct(said / APPS[current].n, 0)} nhắc tới`));
@@ -206,7 +210,7 @@
     $("matrix").replaceChildren(
       el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Ứng dụng"), ...cols.map((t) => el("th", { scope: "col" }, T[t])))),
       el("tbody", {}, ...ordered.map((id) => el("tr", {}, el("th", { scope: "row" }, el("button", { type: "button", class: "link", onclick: () => choose(id, true) }, APPS[id].name)),
-        ...cols.map((t) => { const p = topicShare(id, t); return hint(el("td", { style: `background:${shade(Math.min(p, 0.45), 0.75)}`, onclick: () => { choose(id, true); topic = t; drawTopics(); } }, p >= 0.005 ? pct(p, 0) : ""), `${APPS[id].name}, ${T[t].toLowerCase()}: ${pct(p)} lời chê`); })))));
+        ...cols.map((t) => { const p = topicShare(id, t); return hint(el("td", { class: Math.min(p, 0.45) / 0.375 > 0.71 ? "hot" : "", style: `background:${shade(Math.min(p, 0.45), 0.75)}`, onclick: () => { choose(id, true); topic = t; drawTopics(); } }, p >= 0.005 ? pct(p, 0) : ""), `${APPS[id].name}, ${T[t].toLowerCase()}: ${pct(p)} lời chê`); })))));
   })();
 
   /* ---- số sao và lời chê ---- */

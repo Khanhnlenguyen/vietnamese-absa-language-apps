@@ -28,13 +28,23 @@ from absa.predict import Predictor  # noqa: E402
 from absa.text import features, tokenize  # noqa: E402
 
 THEMES = {
-    "": dict(page="#fdfdff", grid="#eceffb", line="#c3cbec", ink="#2c2060", soft="#5b547d", fill="#eceafa", margin="#ef9aa6",
-             bad="#b02339", bad_fill="#fbecef", good="#5b3fb5",
-             level=["#c9cad6", "#c22f45", "#e59aa6", "#a9abbd", "#a897de", "#5b3fb5"]),
-    "-dark": dict(page="#1b2b27", grid="#21342f", line="#3d574d", ink="#eef3ee", soft="#adc0b8", fill="#263a34", margin="#8d4b55",
-                  bad="#f38d9b", bad_fill="#38302f", good="#b9abf7",
-                  level=["#4b5d56", "#e8697a", "#a9606b", "#7d9087", "#7d6cc4", "#9a86ee"]),
+    "": dict(page="#ffffff", grid="#e7f1fa", line="#b9d4ec", ink="#0f2742", soft="#4a5f78", fill="#e6f1fd", margin="#f07f7a",
+             bad="#c81e1e", bad_fill="#fdecea", good="#0b63ce",
+             level=["#b4c5d6", "#d62828", "#f58549", "#f7c948", "#6db3f2", "#0b63ce"]),
+    "-dark": dict(page="#1b2b27", grid="#22362f", line="#40605a", ink="#f2f6f0", soft="#b4c8be", fill="#25403a", margin="#b5574f",
+                  bad="#ff958a", bad_fill="#3d2f2a", good="#8cc8ff",
+                  level=["#5f776e", "#f2604f", "#d97845", "#e6b93c", "#3a78b5", "#5aaef9"]),
 }
+
+
+def heat(c, p):
+    """Kem, cam rồi đỏ: càng nhiều lời chê càng đậm, giống bảng màu trên web."""
+    stops = ["#fff3e8" if c["page"] == "#ffffff" else "#2a3f37", c["level"][2], c["level"][1]]
+    i, t = (0, p * 2) if p < 0.5 else (1, p * 2 - 1)
+    a, b = ([int(x[k:k + 2], 16) for k in (1, 3, 5)] for x in (stops[i], stops[i + 1]))
+    return "#" + "".join(f"{round(u + (v - u) * t):02x}" for u, v in zip(a, b))
+
+
 DIGIT = {  # chữ số viết tay, giống docs/ui.js
     1: ["M19 24C27 20 32 14 35 8C34 28 32 50 31 72"],
     2: ["M14 24C16 8 44 4 45 22C46 40 22 54 12 70C24 66 38 70 49 68"],
@@ -76,7 +86,7 @@ VI = dict(
     grams="{n} trong 20.000 cụm từ và cụm chữ có mặt",
     neurons="màu càng rõ, phản ứng càng mạnh", none="–",
     rule="Cột cao nhất là điểm. Nếu đó là cột “–” thì câu không nhắc tới phần này.",
-    alt_cover="Đài quan sát app học ngoại ngữ. Một bình luận được chấm bằng bút đỏ và bút tím.",
+    alt_cover="Đài quan sát app học ngoại ngữ. Một bình luận được chấm bằng bút đỏ và bút xanh.",
     alt_sys="Bình luận có nhãn dạy ViSoBERT. ViSoBERT chấm 623.000 bình luận mới. Kết quả dạy lại mô hình 0,9 MB chạy trên web và tạo thành số liệu của 20 app.",
     alt_way="Câu ví dụ được chuẩn hóa, tách thành cụm, đi qua 24 nơron rồi ra điểm cho bài học, ứng dụng và chi phí.",
 )
@@ -101,7 +111,7 @@ EN = dict(
     grams="{n} of 20,000 word and letter groups are present",
     neurons="more colour, stronger response",
     rule="The tallest bar is the score. If it is the “–” bar, the review does not mention that aspect.",
-    alt_cover="Language App Observatory. A review is marked with red and purple pens.",
+    alt_cover="Language App Observatory. A review is marked with red and blue pens.",
     alt_sys="Labelled reviews train ViSoBERT, which scores 623,000 new reviews. The results teach a 0.9 MB web model and become figures for 20 apps.",
     alt_way="The sample review is normalised, split into groups, passed through 24 neurons and scored for lessons, app and cost.",
 )
@@ -341,7 +351,7 @@ def system(fonts, theme, t, suffix, obs):
         for q in range(len(n)):
             if n[q] >= 5:
                 p = min(1, low[q] / n[q] / 0.4)
-                d.add(f'<rect x="{640 + q * 5.75:.2f}" y="{360 + r * 11}" width="5" height="10" fill="{c["level"][1]}" fill-opacity="{0.08 + 0.92 * p:.2f}"/>')
+                d.add(f'<rect x="{640 + q * 5.75:.2f}" y="{360 + r * 11}" width="5" height="10" fill="{heat(c, p)}"/>')
     d.text(t["store_note"], 640, 446, 11, 400, "soft")
     for pages, y in zip(t["pages"], (276, 460)):
         x = 640

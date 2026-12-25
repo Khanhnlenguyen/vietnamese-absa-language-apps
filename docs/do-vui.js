@@ -82,7 +82,7 @@
     }
     $("quote").classList.add("fresh");
     $("quote").replaceChildren(...out);
-    $("quote").after(el("p", { class: "small soft" }, "Nét tím là từ làm AI đoán cao lên, nét đỏ là từ làm AI đoán thấp xuống."));
+    $("quote").after(el("p", { class: "small soft" }, "Nét xanh là từ làm AI đoán cao lên, nét đỏ là từ làm AI đoán thấp xuống."));
   }
 
   function finish() {

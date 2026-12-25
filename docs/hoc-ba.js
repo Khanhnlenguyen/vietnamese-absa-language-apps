@@ -120,7 +120,7 @@
   /* ---- ảnh học bạ, vẽ lại trên canvas ---- */
   $("save").addEventListener("click", async () => {
     const W = 1200, k = document.createElement("canvas"), g = k.getContext("2d"), a = APPS[current], c = CARDS[current];
-    const INK = "#2c2060", SOFT = "#625b85", RED = "#b02339", hand = (s) => `${s}px "Patrick Hand"`, font = (s, w = 400) => `${w} ${s}px Lexend`;
+    const INK = "#0f2742", SOFT = "#4a5f78", RED = "#c81e1e", hand = (s) => `${s}px "Patrick Hand"`, font = (s, w = 400) => `${w} ${s}px Lexend`;
     await Promise.all([hand(40), font(30), font(30, 650)].map((f) => document.fonts.load(f, "Học bạ ứng dụng")));
     const text = (s, x, y, f, color = INK, align = "left") => { g.font = f; g.fillStyle = color; g.textAlign = align; g.fillText(s, x, y); };
     /* Ngắt lời phê thành từng dòng trước, vì chiều cao ảnh tùy theo số dòng. */
@@ -129,10 +129,10 @@
     for (const w of remark(current).split(" ")) { const now = lines.at(-1), next = now ? `${now} ${w}` : w; if (now && g.measureText(next).width > W - 260) lines.push(w); else lines[lines.length - 1] = next; }
     const H = 1150 + lines.length * 64;
     k.width = W; k.height = H;
-    g.fillStyle = "#fdfdff"; g.fillRect(0, 0, W, H);
-    for (let i = 0; i <= W; i += 15) { g.fillStyle = i % 60 ? "#e9ecfa" : "#c9d1ee"; g.fillRect(i, 0, 1, H); }
-    for (let i = 0; i <= H; i += 15) { g.fillStyle = i % 60 ? "#e9ecfa" : "#c9d1ee"; g.fillRect(0, i, W, 1); }
-    g.fillStyle = "#fdfdff"; g.fillRect(75, 75, W - 150, H - 150);
+    g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H);
+    for (let i = 0; i <= W; i += 15) { g.fillStyle = i % 60 ? "#e7f1fa" : "#b9d4ec"; g.fillRect(i, 0, 1, H); }
+    for (let i = 0; i <= H; i += 15) { g.fillStyle = i % 60 ? "#e7f1fa" : "#b9d4ec"; g.fillRect(0, i, W, 1); }
+    g.fillStyle = "#ffffff"; g.fillRect(75, 75, W - 150, H - 150);
     g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(75, 75, W - 150, H - 150);
     text("Học bạ app học ngoại ngữ", 130, 165, font(30), SOFT);
     text(a.name, 130, 268, hand(104));

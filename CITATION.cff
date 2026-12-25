@@ -2,7 +2,7 @@ cff-version: 1.2.0
 title: "Đài quan sát app học ngoại ngữ: phân tích cảm xúc theo khía cạnh cho đánh giá tiếng Việt"
 message: "Nếu bạn dùng mã nguồn hoặc số liệu của dự án, hãy trích dẫn như dưới đây."
 type: software
-version: 5.0.0
+version: 5.1.0
 date-released: 2026-12-24
 url: "https://khanhnlenguyen.github.io/vietnamese-absa-language-apps/"
 repository-code: "https://github.com/Khanhnlenguyen/vietnamese-absa-language-apps"

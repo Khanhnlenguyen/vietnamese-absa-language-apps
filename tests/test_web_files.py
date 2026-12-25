@@ -95,3 +95,15 @@ def test_diagrams_are_well_formed_and_script_free():
         svg = (ROOT / "reports/figures" / name).read_text(encoding="utf-8")
         ElementTree.fromstring(svg)
         assert "<script" not in svg and not re.search(r'(?:href|src)="(?!#)', svg), f"{name} gọi tới tệp ngoài"
+
+
+@pytest.mark.parametrize("name", ["README.md", "README.en.md"])
+def test_readme_links_work(name):
+    """Ảnh, tệp và mục được nhắc trong README phải tồn tại."""
+    text = (ROOT / name).read_text(encoding="utf-8")
+    links = re.findall(r'(?:src|srcset|href)="([^"]+)"', text) + re.findall(r"\]\(([^)\s]+)\)", text)
+    files = {link.split("#")[0] for link in links if not link.startswith(("http", "#"))} - {""}
+    assert not [f for f in files if not (ROOT / f).exists()]
+    titles = re.findall(r"^#+ (.+)$", text, re.M)
+    anchors = {re.sub(r"[^\w\- ]", "", t.lower()).replace(" ", "-") for t in titles}
+    assert {link[1:] for link in links if link.startswith("#")} <= anchors

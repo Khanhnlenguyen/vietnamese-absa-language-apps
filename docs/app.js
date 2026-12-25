@@ -226,7 +226,7 @@
   /* ---- dữ liệu ---- */
   function stacked(name, n) {
     const said = n.slice(1).reduce((a, b) => a + b, 0), all = said + n[0];
-    const parts = [["Tệ", n[1] + n[2], "--bad", "var(--page)"], ["Bình thường", n[3], "--mid", "var(--ink)"], ["Tốt", n[4] + n[5], "--good", "var(--page)"]];
+    const parts = [["Tệ", n[1] + n[2], "--bad", "var(--page)"], ["Bình thường", n[3], "--mid", "var(--on-mid)"], ["Tốt", n[4] + n[5], "--good", "var(--page)"]];
     const track = el("div", { class: "track" });
     parts.forEach(([label, v, c, ink]) => {
       if (!v) return;

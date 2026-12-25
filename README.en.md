@@ -54,6 +54,34 @@ It started as a Deep Learning course project at the Industrial University of Ho 
 - **A clear trend.** Across 14 apps present since 2019, the average share of reviews mentioning cost rose from 5% to 15%, and the share of 1–2 star ratings from 5% to 17%.
 - **Automatic detection of review storms.** In August 2022, Quizlet's share of 1–2 star reviews jumped from 4% to 72% after an update moved familiar study modes behind a paywall, according to its reviewers.
 
+## What the reviews say
+
+Chart text is in Vietnamese; captions explain each figure.
+
+![Complaint topics by app](reports/figures/complaint_topics.png)
+
+<sub>Share of complaints per app (columns) that mention each topic (rows). Framed cells mark the top reason. Having to pay ("Phải trả tiền") leads in 9 apps, bugs ("Lỗi, văng, lag") in 8.</sub>
+
+![Complaint topics over time](reports/figures/topic_trends.png)
+
+<sub>In 11 apps with enough complaints every year, complaints about paying grew from 14% to 28%, while complaints about bugs fell from 18% to 11%. Red: up by at least 3 points. Blue: down by at least 3 points.</sub>
+
+![Yearly trends](reports/figures/yearly_trends.png)
+
+<sub>Left: reviews that mention cost. Middle: 1–2 star reviews. Right: grade for cost, out of 10. Thick line: average of 14 apps. Thin lines: single apps.</sub>
+
+![Report cards of 20 apps](reports/figures/report_cards.png)
+
+<sub>Grades out of 10 for lessons (blue), app (green) and cost (red). Fifteen of 20 apps score below 5 for cost.</sub>
+
+![Fifteen review storms](reports/figures/event_timeline.png)
+
+<sub>Share of 1–2 star reviews before (open circle) and during (filled circle) each storm. Bigger circles mean more low ratings.</sub>
+
+![Low ratings by quarter](reports/figures/observatory_heatmap.png)
+
+<sub>Share of 1–2 star reviews per app and quarter. Black dots mark the storms.</sub>
+
 ## Results
 
 Measured on 5,658 reviews with 3,731 distinct texts, none of them seen in training. Each distinct text counts once.
@@ -71,11 +99,23 @@ Measured on 5,658 reviews with 3,731 distinct texts, none of them seen in traini
 
 <sub>"3 levels" groups scores into bad (1–2), neutral (3) and good (4–5). Brackets show 95% confidence intervals, bootstrapped by review text.</sub>
 
+![Model size against score](reports/figures/size_vs_score.png)
+
+<sub>Parameters (log scale) against macro F1 on three levels. The distilled model is about 200 times smaller than ViSoBERT. Vertical bars: 95% confidence intervals.</sub>
+
+![Model scores against star ratings](reports/figures/stars_check.png)
+
+<sub>Left: average ViSoBERT score by star rating. Right: average stars and report card grade of each app. Stars were never used in training.</sub>
+
+![Six ways to teach the small model](reports/figures/experiments.png)
+
+<sub>Accuracy on five levels for original reviews (blue) and the same reviews without accents (orange). The highlighted row runs on the web.</sub>
+
 Labels are the ceiling here: identical reviews received the same label only 72% of the time, so three-level results are more dependable than exact scores.
 
 ![Where the model fails and how reliable its confidence is](reports/figures/reliability.png)
 
-<sub>Left: share of reviews placed in the right three-level group, by type of review. Right: stated confidence against actual accuracy. Chart text is in Vietnamese.</sub>
+<sub>Left: share of reviews placed in the right three-level group, by type of review. Right: stated confidence against actual accuracy.</sub>
 
 ## How it works
 

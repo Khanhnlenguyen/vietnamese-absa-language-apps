@@ -1,5 +1,5 @@
 /* Mạng trước, bộ nhớ sau: luôn lấy bản mới khi có mạng, và vẫn mở được khi mất mạng. */
-const CACHE = "absa-5";
+const CACHE = "absa-6";
 const FILES = [
   "./", "index.html", "dai-quan-sat.html", "hoc-ba.html", "do-vui.html", "404.html", "style.css", "ui.js", "model.js", "app.js", "dai-quan-sat.js", "co-may.js", "hoc-ba.js", "do-vui.js",
   "weights.js", "stats.js", "observatory.js", "topics.js", "quiz.js", "manifest.webmanifest", "icons/icon.svg",

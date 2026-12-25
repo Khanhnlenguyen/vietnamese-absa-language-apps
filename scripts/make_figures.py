@@ -39,14 +39,15 @@ def web_fonts():
         return ["DejaVu Sans"]
 
 
-INK, SOFT, LINE = "#2c2060", "#625b85", "#d9dcf0"
-BAD, BAD2, MID, GOOD2, GOOD = "#c22f45", "#e59aa6", "#c9cad6", "#a897de", "#5b3fb5"
+INK, SOFT, LINE, IDLE = "#0f2742", "#4a5f78", "#d3e2f0", "#b4c5d6"
+BAD, BAD2, MID, GOOD2, GOOD = "#d62828", "#f58549", "#f7c948", "#6db3f2", "#0b63ce"
+GREEN, HEAT = "#0e9467", ["#fff3e8", BAD2, BAD]
 LEVEL = [BAD, BAD2, MID, GOOD2, GOOD]
 plt.rcParams.update({
     "font.family": web_fonts(), "font.size": 10.5, "text.color": INK, "axes.labelcolor": SOFT,
     "xtick.color": SOFT, "ytick.color": INK, "axes.edgecolor": LINE, "axes.spines.top": False,
     "axes.spines.right": False, "axes.titlesize": 11.5, "axes.titleweight": "bold", "axes.titlelocation": "left",
-    "axes.titlecolor": INK, "figure.dpi": 160, "savefig.bbox": "tight", "savefig.pad_inches": 0.25,
+    "axes.titlecolor": INK, "figure.dpi": 180, "savefig.bbox": "tight", "savefig.pad_inches": 0.25,
 })
 NAMES = {"Majority": "Luôn đoán lớp đông nhất", "LogReg": "Logistic Regression", "LinearSVM": "Linear SVM",
          "Student": "Bản chưng cất (trên web)"}
@@ -63,10 +64,10 @@ def save(fig, name):
 
 
 def label_distribution(df):
-    fig, axes = plt.subplots(1, 3, figsize=(11, 3.1), sharey=True, layout="constrained")
+    fig, axes = plt.subplots(1, 3, figsize=(10, 3.1), sharey=True, layout="constrained")
     for ax, a in zip(axes, ASPECTS):
         n = np.bincount(df[a], minlength=6)
-        ax.bar(range(6), n, color=["#eceaf3", *LEVEL], width=0.72)
+        ax.bar(range(6), n, color=["#dbe5ee", *LEVEL], width=0.72)
         for i, v in enumerate(n):
             ax.text(i, v + 350, f"{v:,}".replace(",", "."), ha="center", fontsize=9)
         ax.set(title=ASPECT_VI[a], xticks=range(6), xticklabels=["không\nnhắc", *"12345"], yticks=[])
@@ -78,7 +79,7 @@ def label_distribution(df):
 
 
 def app_sentiment(df):
-    fig, axes = plt.subplots(1, 3, figsize=(12, 3.4), sharey=True, layout="constrained")
+    fig, axes = plt.subplots(1, 3, figsize=(10.6, 3.4), sharey=True, layout="constrained")
     apps = sorted(APP_NAMES, key=lambda k: (df[(df.App == k) & (df.App_Performance > 0)].App_Performance >= 4).mean())
     for ax, a in zip(axes, ASPECTS):
         for y, app in enumerate(apps):
@@ -100,8 +101,8 @@ def app_sentiment(df):
 
 def leakage(audit):
     rows = [
-        ("SVM bản đầu,\nchia ngẫu nhiên sau khi tăng cường", audit["original"]["acc"], MID),
-        ("SVM bản đầu,\ncâu chưa từng thấy", audit["unseen_aug_train"]["acc"], MID),
+        ("SVM bản đầu,\nchia ngẫu nhiên sau khi tăng cường", audit["original"]["acc"], IDLE),
+        ("SVM bản đầu,\ncâu chưa từng thấy", audit["unseen_aug_train"]["acc"], IDLE),
         ("Đặc trưng mới (Logistic Regression),\ncâu chưa từng thấy", audit["unseen_new_pipeline"]["acc"], GOOD),
     ]
     fig, ax = plt.subplots(figsize=(8.6, 2.7), layout="constrained")
@@ -142,12 +143,12 @@ def label_noise(df):
 def model_comparison(runs):
     order = sorted(runs, key=lambda n: runs[n]["test"]["overall"]["macro_f1_3"])
     panels = [("macro_f1_3", "F1 trung bình, 3 mức"), ("acc3", "Đúng 3 mức"), ("acc5", "Đúng 5 mức")]
-    fig, axes = plt.subplots(1, 3, figsize=(12, 0.42 * len(order) + 1.3), sharey=True, layout="constrained")
+    fig, axes = plt.subplots(1, 3, figsize=(10.6, 0.42 * len(order) + 1.3), sharey=True, layout="constrained")
     for ax, (k, title) in zip(axes, panels):
         vals = [runs[n]["test"]["overall"][k] for n in order]
         best = max(vals)
         for y, (n, v) in enumerate(zip(order, vals)):
-            ax.barh(y, v, height=0.62, color=MID if n == "Majority" else GOOD if v == best else GOOD2)
+            ax.barh(y, v, height=0.62, color=IDLE if n == "Majority" else GOOD if v == best else GOOD2)
             ax.text(v + 0.012, y, vn(v * 100), va="center", fontsize=9.5, fontweight="bold" if v == best else "normal")
         ax.set(title=title, xlim=(0, 1.05), xticks=[], yticks=range(len(order)), yticklabels=[NAMES.get(n, n) for n in order])
         ax.spines[["left", "bottom"]].set_visible(False)
@@ -158,8 +159,8 @@ def model_comparison(runs):
 def confusion(runs, test):
     best = max(runs, key=lambda n: runs[n]["test"]["overall"]["macro_f1_3"])
     pred = np.load(REPORT_DIR / "runs" / f"{best}.npy").argmax(-1)
-    cmap = LinearSegmentedColormap.from_list("ink", ["#ffffff", "#c9bfec", GOOD, "#2f1f6e"])
-    fig, axes = plt.subplots(1, 3, figsize=(12, 4.1), sharey=True, layout="constrained")
+    cmap = LinearSegmentedColormap.from_list("ink", ["#ffffff", "#b9dcfa", GOOD, "#083a7a"])
+    fig, axes = plt.subplots(1, 3, figsize=(10.6, 4.6), sharey=True, layout="constrained")
     names = ["không nhắc", *"12345"]
     for i, (ax, a) in enumerate(zip(axes, ASPECTS)):
         cm = np.zeros((6, 6))
@@ -194,6 +195,7 @@ def training_curves(runs):
         ax.set(title=n, xticks=x, xlabel="Epoch")
         ax.grid(axis="y", color=LINE, lw=0.8)
         ax.margins(y=0.2, x=0.12)
+    axes[0][0].yaxis.set_major_formatter(lambda v, _: f"{v * 100:.0f}")
     axes[0][0].set_ylabel("Macro F1, 5 mức (validation)")
     save(fig, "training_curves")
 
@@ -212,9 +214,9 @@ def observatory_heatmap(obs):
         n, low = group(a["month"]), group(a["low"])
         ok = n >= 20
         grid[r, ok] = low[ok] / n[ok]
-    cmap = LinearSegmentedColormap.from_list("red", ["#f6f5fb", BAD2, BAD])
+    cmap = LinearSegmentedColormap.from_list("red", HEAT)
     cmap.set_bad("white")
-    fig, ax = plt.subplots(figsize=(11, 5.6), layout="constrained")
+    fig, ax = plt.subplots(figsize=(10, 5.6), layout="constrained")
     im = ax.pcolormesh(grid, cmap=cmap, vmin=0, vmax=0.4, edgecolors="white", linewidth=1.6)
     index = {id_: a["name"] for id_, a in obs["apps"].items()}
     order = [a["name"] for a in apps]
@@ -238,7 +240,7 @@ def biggest_event(obs):
     a = obs["apps"]["com.quizlet.quizletandroid"]
     n, low = np.array(a["month"]), np.array(a["low"])
     p = np.where(n >= 20, low / np.maximum(n, 1), np.nan)
-    fig, ax = plt.subplots(figsize=(11, 3), layout="constrained")
+    fig, ax = plt.subplots(figsize=(10, 3), layout="constrained")
     ax.plot(p, color=GOOD, lw=2)
     i = obs["months"].index("2022-08")
     ax.annotate(f"Tháng 8/2022: {p[i]:.0%}\nngười dùng đòi quay lại bản cũ", (i, p[i]), xytext=(12, -8), textcoords="offset points", va="top", fontweight="bold")
@@ -258,8 +260,8 @@ def complaint_topics(obs):
     order = np.argsort(-share.mean(1))
     share, names = share[order], [list(topics.values())[i] for i in order]
     top = share.argmax(0)
-    cmap = LinearSegmentedColormap.from_list("red", ["#f8f7fc", BAD2, BAD])
-    fig, ax = plt.subplots(figsize=(12, 5.4), layout="constrained")
+    cmap = LinearSegmentedColormap.from_list("red", HEAT)
+    fig, ax = plt.subplots(figsize=(10.6, 5.4), layout="constrained")
     ax.pcolormesh(share, cmap=cmap, vmin=0, vmax=0.4, edgecolors="white", linewidth=2)
     for c in range(len(apps)):
         for r in range(len(names)):
@@ -281,18 +283,18 @@ def complaint_topics(obs):
 def report_cards(obs):
     """Điểm ba môn của từng app trên thang 10, cùng cách tính với trang học bạ."""
     apps = sorted(obs["apps"].values(), key=lambda a: sum(a["grade"][k][8][0] for k in ASPECTS))
-    fig, ax = plt.subplots(figsize=(11, 6.4), layout="constrained")
-    ax.axvspan(2, 5, color="#fbeef0", zorder=0)
-    ax.text(4.94, len(apps) - 0.35, "dưới trung bình", ha="right", fontsize=9.5, color=BAD)
+    fig, ax = plt.subplots(figsize=(10, 6.4), layout="constrained")
+    ax.axvspan(2, 5, color="#fdecea", zorder=0)
+    ax.text(4.94, len(apps) - 0.15, "dưới trung bình", ha="right", fontsize=9.5, color=BAD)
     for y, a in enumerate(apps):
         v = [a["grade"][k][8][0] * 2 for k in ASPECTS]
-        ax.plot([min(v), max(v)], [y, y], color=MID, lw=2, zorder=1)
-        for x, color in zip(v, (GOOD, INK, BAD)):
+        ax.plot([min(v), max(v)], [y, y], color=IDLE, lw=2, zorder=1)
+        for x, color in zip(v, (GOOD, GREEN, BAD)):
             ax.scatter(x, y, s=85, color=color, ec="white", lw=1.4, zorder=2)
         ax.text(v[2] - 0.13, y, vn(v[2]), ha="right", va="center", fontsize=9.5, color=BAD, fontweight="bold")
-    handles = [plt.Line2D([], [], marker="o", ls="", ms=8, color=c) for c in (GOOD, INK, BAD)]
+    handles = [plt.Line2D([], [], marker="o", ls="", ms=8, color=c) for c in (GOOD, GREEN, BAD)]
     fig.legend(handles, [ASPECT_VI[a] for a in ASPECTS], loc="outside lower left", ncols=3, frameon=False)
-    ax.set(xlim=(2.8, 9.4), ylim=(-0.7, len(apps) + 0.1), yticks=range(len(apps)), yticklabels=[a["name"] for a in apps], xticks=range(3, 10))
+    ax.set(xlim=(2.8, 9.4), ylim=(-0.7, len(apps) + 0.5), yticks=range(len(apps)), yticklabels=[a["name"] for a in apps], xticks=range(3, 10))
     ax.grid(axis="x", color=LINE, lw=0.8)
     ax.set_axisbelow(True)
     ax.spines[["left", "bottom"]].set_visible(False)
@@ -304,17 +306,17 @@ def report_cards(obs):
 
 EVENT_LABEL = {  # lý do đọc được trong chính các bình luận của tháng đó; vị trí nhãn để không đè nhau
     ("com.quizlet.quizletandroid", "2022-08"): ("chế độ học quen thuộc chuyển sang trả phí", 10, 0),
-    ("com.duolingo", "2022-04"): ("trào lưu chú cú", 0, 34),
+    ("com.duolingo", "2022-04"): ("chú cú", 0, 34),
     ("com.duolingo", "2022-11"): ("giao diện mới", 9, 0),
     ("com.duolingo", "2025-10"): ("trái tim đổi thành năng lượng", 9, 0),
-    ("me.mycake", "2021-08"): ("ra Cake Plus", 8, -9),
+    ("me.mycake", "2021-08"): ("gói Plus", 8, -9),
     ("com.lingodeer", "2021-04"): ("65 đánh giá thấp trong một ngày", -9, 5),
     ("com.earlystart.android.monkeyjunior", "2021-10"): ("phiên bản 3.0", -9, 3),
 }
 
 
 def event_timeline(obs):
-    fig, ax = plt.subplots(figsize=(13, 5), layout="constrained")
+    fig, ax = plt.subplots(figsize=(11.2, 5), layout="constrained")
     for e in obs["events"]:
         x, name = obs["months"].index(e["month"]), obs["apps"][e["app"]]["name"]
         note = EVENT_LABEL.get((e["app"], e["month"]))
@@ -355,7 +357,7 @@ def hidden_complaints(obs):
 
 def reliability(errors):
     """Trái: tỷ lệ đúng theo loại câu. Phải: mức chắc chắn so với tỷ lệ đúng thật."""
-    fig, (left, right) = plt.subplots(1, 2, figsize=(12, 4.2), layout="constrained", gridspec_kw={"width_ratios": [1.35, 1]})
+    fig, (left, right) = plt.subplots(1, 2, figsize=(10.6, 4.2), layout="constrained", gridspec_kw={"width_ratios": [1.35, 1]})
     names = list(errors["slices"])[::-1]
     for y, name in enumerate(names):
         r = errors["slices"][name]
@@ -382,6 +384,218 @@ def reliability(errors):
     save(fig, "reliability")
 
 
+def years(a):
+    """Cộng dồn chuỗi theo tháng thành theo năm."""
+    return np.add.reduceat(np.asarray(a), range(0, len(a), 12))
+
+
+def lines_by_year(ax, series, color, fmt, label=True):
+    """Mỗi app một nét mảnh, trung bình là nét đậm có ghi số ở hai đầu."""
+    x = np.arange(series.shape[1])
+    ax.plot(x, series.T, color=IDLE, lw=1, alpha=0.75)
+    mean = np.nanmean(series, 0)
+    ax.plot(x, mean, color=color, lw=3, marker="o", ms=5, mec="white", mew=1.2)
+    for i, side in ((0, -1), (len(x) - 1, 1)):
+        ax.annotate(fmt(mean[i]), (i, mean[i]), xytext=(side * 8, 0), textcoords="offset points", va="center",
+                    ha="left" if side > 0 else "right", fontweight="bold", color=INK, fontsize=11 if label else 10)
+    ax.set_xlim(-1.3, len(x) + 0.3)
+    ax.grid(axis="y", color=LINE, lw=0.8)
+    ax.set_axisbelow(True)
+    ax.spines["left"].set_visible(False)
+    ax.tick_params(length=0)
+    return mean
+
+
+def yearly_trends(obs):
+    names = [m[:4] for m in obs["months"][::12]]
+    apps = [a for a in obs["apps"].values() if years(a["month"]).min() >= 50]
+    n = np.array([years(a["month"]) for a in apps])
+    cost = np.array([years(a["aspects"]["Cost"]["said"]) for a in apps]) / n
+    low = np.array([years(a["low"]) for a in apps]) / n
+    grade = np.array([[g[0] * 2 if g[0] else np.nan for g in a["grade"]["Cost"][:8]] for a in apps], float)
+    fig, axes = plt.subplots(1, 3, figsize=(11.2, 3.9), layout="constrained")
+    pct = lambda v, _=None: f"{v:.0%}"  # noqa: E731
+    for ax, data, color, title, f in ((axes[0], cost, GOOD, "Bình luận nhắc tới chi phí", pct), (axes[1], low, BAD, "Bình luận cho 1–2 sao", pct),
+                                      (axes[2], grade, BAD2, "Điểm môn Chi phí, thang 10", lambda v, _=None: vn(v))):
+        lines_by_year(ax, data, color, f)
+        ax.set(title=title, xticks=range(0, len(names), 2), xticklabels=names[::2])
+        ax.yaxis.set_major_formatter(f if f is pct else (lambda v, _: f"{v:.0f}"))
+    axes[0].set(ylim=(0, 0.42), yticks=[0, 0.1, 0.2, 0.3, 0.4])
+    axes[1].set(ylim=(0, 0.55), yticks=[0, 0.1, 0.2, 0.3, 0.4, 0.5])
+    axes[2].set(ylim=(2.5, 7.5), yticks=[3, 4, 5, 6, 7])
+    fig.suptitle(f"Trung bình của {len(apps)} app có mặt từ 2019 (nét đậm), mỗi nét mảnh là một app", x=0.01, ha="left", fontweight="bold", fontsize=13)
+    save(fig, "yearly_trends")
+
+
+def topic_trends(obs):
+    """Tỷ lệ lời chê có nhắc từng chủ đề, chỉ lấy app năm nào cũng có từ 20 lời chê trở lên."""
+    names = [m[:4] for m in obs["months"][::12]]
+    apps = [a for a in obs["apps"].values() if years(a["bad"]).min() >= 20]
+    share = {t: np.array([years(a["topics"][t]) / years(a["bad"]) for a in apps]).mean(0) for t in obs["topics"]}
+    order = sorted(share, key=lambda t: share[t][-1] - share[t][0], reverse=True)
+    fig, axes = plt.subplots(2, 6, figsize=(11.2, 4.7), sharex=True, sharey=True, layout="constrained")
+    for ax, t in zip(axes.flat, order):
+        s, up = share[t], share[t][-1] - share[t][0]
+        color = BAD if up >= 0.03 else GOOD if up <= -0.03 else SOFT
+        ax.fill_between(range(len(s)), s, color=color, alpha=0.14, lw=0)
+        ax.plot(s, color=color, lw=2.4)
+        ax.plot(len(s) - 1, s[-1], "o", color=color, ms=6, mec="white", mew=1.2)
+        for i, near, side in ((0, s[:3], "left"), (len(s) - 1, s[-3:], "right")):
+            ax.annotate(f"{s[i]:.0%}", (i, max(near)), xytext=(0, 10), textcoords="offset points", ha=side, fontweight="bold", fontsize=10)
+        ax.set_title(obs["topics"][t], fontsize=10.5)
+        ax.set(xticks=[0, len(s) - 1], xticklabels=[names[0], names[-1]], yticks=[], ylim=(0, 0.37), xlim=(-0.3, len(s) - 0.7))
+        ax.spines["left"].set_visible(False)
+        ax.tick_params(length=0, labelbottom=True)
+    axes.flat[-1].axis("off")
+    axes.flat[-1].text(0, 0.95, f"Tính trên {len(apps)} app\ncó đủ lời chê ở mọi năm,\nmỗi app nặng như nhau.\n\nĐỏ: tăng từ 3 điểm %\nXanh: giảm từ 3 điểm %",
+                       transform=axes.flat[-1].transAxes, va="top", fontsize=9.5, color=SOFT, linespacing=1.5)
+    a, b = share["price"], share["bug"]
+    fig.suptitle(f"Lời chê chuyện phải trả tiền tăng từ {a[0]:.0%} lên {a[-1]:.0%}, chuyện lỗi giảm từ {b[0]:.0%} xuống {b[-1]:.0%}",
+                 x=0.01, ha="left", fontweight="bold", fontsize=13)
+    save(fig, "topic_trends")
+
+
+def review_volume(obs):
+    names, group = quarters(obs)
+    duo = group(obs["apps"]["com.duolingo"]["month"])
+    rest = sum(group(a["month"]) for k, a in obs["apps"].items() if k != "com.duolingo")
+    fig, ax = plt.subplots(figsize=(10.6, 3.6), layout="constrained")
+    x = np.arange(len(names))
+    ax.bar(x, rest, width=0.8, color=GOOD2, label="19 app còn lại", edgecolor="white", lw=0.8)
+    ax.bar(x, duo, bottom=rest, width=0.8, color=GOOD, label="Duolingo", edgecolor="white", lw=0.8)
+    ax.set(xticks=x[::4], xticklabels=[n[:4] for n in names[::4]], xlim=(-0.7, len(x) - 0.3), ylim=(0, 39500), yticks=range(0, 40000, 10000))
+    ax.yaxis.set_major_formatter(lambda v, _: f"{v:,.0f}".replace(",", "."))
+    ax.grid(axis="y", color=LINE, lw=0.8)
+    ax.set_axisbelow(True)
+    ax.spines["left"].set_visible(False)
+    ax.tick_params(length=0)
+    ax.legend(loc="upper left", frameon=False, ncols=2)
+    fig.suptitle(f"{obs['total']:,} bình luận theo quý, Duolingo chiếm {duo.sum() / obs['total']:.0%}".replace(",", ".", 1), x=0.01, ha="left", fontweight="bold", fontsize=13)
+    save(fig, "review_volume")
+
+
+def stars_check(obs):
+    """Mô hình chưa từng thấy số sao, nên số sao là bài kiểm tra độc lập."""
+    v = obs["validation"]
+    fig, (left, right) = plt.subplots(1, 2, figsize=(11, 4.4), layout="constrained", gridspec_kw={"width_ratios": [1, 1.25]})
+    mean = [v["by_stars"][str(s)]["mean"] for s in range(1, 6)]
+    left.bar(range(1, 6), mean, width=0.68, color=LEVEL)
+    for s, m in enumerate(mean, 1):
+        left.text(s, m + 0.08, vn(m), ha="center", fontweight="bold")
+    left.set(title="Điểm trung bình mô hình chấm", xticks=range(1, 6), xticklabels=[f"{s} sao" for s in range(1, 6)], yticks=[], ylim=(0, 5))
+    left.spines["left"].set_visible(False)
+    apps = list(obs["apps"].values())
+    x = np.array([np.dot(a["stars"], range(1, 6)) / sum(a["stars"]) for a in apps])
+    y = np.array([np.mean([a["grade"][k][8][0] * 2 for k in ASPECTS]) for a in apps])
+    right.scatter(x, y, s=70, color=GOOD, ec="white", lw=1.4, zorder=3)
+    side = {"Duolingo": (9, -2), "HelloTalk": (9, 0), "Monkey Junior": (9, 0), "Mazii": (9, 0), "Cake": (0, 11), "Babilala": (9, 0)}
+    for a, p, q in zip(apps, x, y):
+        if a["name"] in side:
+            dx, dy = side[a["name"]]
+            right.annotate(a["name"], (p, q), xytext=(dx, dy), textcoords="offset points", va="center", ha="left" if dx > 0 else "right" if dx else "center", fontsize=9.5)
+    right.set(title="Từng app: số sao người dùng cho và điểm học bạ", xlabel="Số sao trung bình", ylabel="Điểm học bạ, thang 10")
+    right.xaxis.set_major_formatter(lambda t, _: vn(t))
+    right.yaxis.set_major_formatter(lambda t, _: vn(t))
+    right.margins(x=0.09, y=0.12)
+    right.grid(color=LINE, lw=0.8)
+    right.set_axisbelow(True)
+    right.spines[["left", "bottom"]].set_visible(False)
+    for ax in (left, right):
+        ax.tick_params(length=0)
+    fig.suptitle(f"Mô hình không được xem số sao, nhưng chấm rất khớp: tương quan giữa 20 app là {vn(np.corrcoef(x, y)[0, 1], 2)}", x=0.01, ha="left", fontweight="bold", fontsize=13)
+    save(fig, "stars_check")
+
+
+def keywords():
+    s = (WEB_DIR / "stats.js").read_text(encoding="utf-8")
+    terms = json.loads(s[s.index("{"):s.rindex("}") + 1])["terms"]
+    fig, axes = plt.subplots(1, 3, figsize=(11.2, 4.8), layout="constrained")
+    for ax, a in zip(axes, ASPECTS):
+        neg, pos = terms[a]["neg"][:8], terms[a]["pos"][:8]
+        top = {-1: max(t[2] for t in neg), 1: max(t[2] for t in pos)}
+        for side, words, color in ((-1, neg, BAD), (1, pos, GOOD)):
+            for y, (word, _, p) in enumerate(words):
+                width = p / top[side]
+                ax.barh(-y, side * width, left=side * 0.02, height=0.3, color=color)
+                ax.text(side * 0.03, -y + 0.34, word, ha="left" if side > 0 else "right", va="center", fontsize=10.5, fontweight="bold")
+                ax.text(side * (width + 0.05), -y, f"{p:.0%}" if p >= 0.095 else f"{vn(p * 100)}%", ha="left" if side > 0 else "right", va="center", fontsize=9, color=SOFT)
+        ax.text(-0.03, 1.05, "khi chê", ha="right", color=BAD, fontweight="bold")
+        ax.text(0.03, 1.05, "khi khen", ha="left", color=GOOD, fontweight="bold")
+        ax.set(title=ASPECT_VI[a], xlim=(-1.3, 1.3), ylim=(-7.5, 1.3), xticks=[], yticks=[])
+        ax.spines[:].set_visible(False)
+    fig.suptitle("Người ta dùng từ gì khi chê và khi khen", x=0.01, ha="left", fontweight="bold", fontsize=13)
+    save(fig, "keywords")
+
+
+def experiments(distill):
+    """Sáu cách dạy mô hình nhỏ, đo trên câu gốc và trên chính các câu đó khi bỏ hết dấu."""
+    rows = [(k, r["test"]["overall"]["acc5"], r["test_no_accents"]["overall"]["acc5"]) for k, r in distill.items()][::-1]
+    chosen = "chưng cất, lớp ẩn 24, thêm câu bỏ dấu"
+    fig, ax = plt.subplots(figsize=(10, 3.7), layout="constrained")
+    for y, (name, a, b) in enumerate(rows):
+        if name == chosen:
+            ax.axhspan(y - 0.46, y + 0.46, color="#e6f1fd", zorder=0)
+        ax.plot([a, b], [y, y], color=IDLE, lw=2.5, zorder=1)
+        ax.scatter(b, y, s=90, color=BAD2, ec="white", lw=1.4, zorder=2)
+        ax.scatter(a, y, s=90, color=GOOD, ec="white", lw=1.4, zorder=3)
+        ax.text(b - 0.006, y, vn(b * 100), ha="right", va="center", fontsize=9.5)
+        ax.text(a + 0.006, y, vn(a * 100), ha="left", va="center", fontsize=9.5, fontweight="bold")
+    ax.set(yticks=range(len(rows)), yticklabels=[r[0][0].upper() + r[0][1:] + (" (đang dùng)" if r[0] == chosen else "") for r in rows], xlim=(0.45, 0.68), ylim=(-0.6, len(rows) - 0.4), xticks=[0.5, 0.55, 0.6, 0.65])
+    ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
+    ax.grid(axis="x", color=LINE, lw=0.8)
+    ax.set_axisbelow(True)
+    ax.spines[["left", "bottom"]].set_visible(False)
+    ax.tick_params(length=0)
+    fig.legend([plt.Line2D([], [], marker="o", ls="", ms=8, color=c) for c in (GOOD, BAD2)], ["Câu gốc", "Câu bỏ hết dấu"], loc="outside lower left", ncols=2, frameon=False)
+    fig.suptitle("Học thêm câu bỏ dấu giúp mô hình đọc được câu gõ không dấu (đúng 5 mức)", x=0.01, ha="left", fontweight="bold", fontsize=13)
+    save(fig, "experiments")
+
+
+def size_vs_score(runs):
+    fig, ax = plt.subplots(figsize=(10, 4), layout="constrained")
+    place = {"Student": (0, 17), "ViSoBERT": (0, 19), "LogReg": (-10, 0), "LinearSVM": (-10, 0), "Bi-GRU": (10, 6), "TextCNN": (0, -17), "Bi-LSTM": (10, -7)}
+    for n, (dx, dy) in place.items():
+        r = runs[n]
+        v, (lo, hi) = r["test"]["overall"]["macro_f1_3"], r["test"]["ci95"]["macro_f1_3"]
+        color = GOOD if n == "Student" else BAD2 if n == "ViSoBERT" else IDLE
+        x = r["params"]
+        ax.scatter(x, v, s=190 if color != IDLE else 90, color=color, ec="white", lw=1.6, zorder=3)
+        if color != IDLE:
+            ax.plot([x, x], [lo, hi], color=color, lw=2, zorder=2)
+        ax.annotate(NAMES.get(n, n), (x, v), xytext=(dx, dy if color == IDLE else 0), textcoords="offset points", ha="left" if dx > 0 else "right" if dx else "center",
+                    va="center", fontsize=9.5, color=SOFT) if color == IDLE else ax.annotate(
+                    f"{NAMES.get(n, n)}: {vn(v * 100)}", (x, v), xytext=(13, 0), textcoords="offset points", va="center", fontweight="bold")
+    ax.set(xscale="log", xlim=(6e4, 9e8), ylim=(0.655, 0.755), xticks=[1e6, 1e7, 1e8], yticks=[0.66, 0.68, 0.7, 0.72, 0.74], xlabel="Số tham số", ylabel="F1 trung bình, 3 mức")
+    ax.set_xticklabels(["1 triệu", "10 triệu", "100 triệu"])
+    ax.minorticks_off()
+    ax.yaxis.set_major_formatter(lambda v, _: f"{v * 100:.0f}")
+    ax.grid(axis="y", color=LINE, lw=0.8)
+    ax.set_axisbelow(True)
+    ax.spines["left"].set_visible(False)
+    ax.tick_params(length=0)
+    ratio = runs["ViSoBERT"]["params"] / runs["Student"]["params"]
+    fig.suptitle(f"Nhỏ hơn ViSoBERT {ratio:.0f} lần mà điểm vẫn ngang (vạch đứng là khoảng tin cậy 95%)", x=0.01, ha="left", fontweight="bold", fontsize=13)
+    save(fig, "size_vs_score")
+
+
+def aspect_scores(runs):
+    order = ["Majority", "TextCNN", "Bi-LSTM", "LinearSVM", "Bi-GRU", "LogReg", "ViSoBERT", "Student"]
+    fig, axes = plt.subplots(1, 3, figsize=(10.6, 3.9), sharey=True, layout="constrained")
+    for ax, a in zip(axes, ASPECTS):
+        r = [runs[n]["test"]["aspects"][a] for n in order]
+        best = max(x["macro_f1_3"] for x in r)
+        for y, (n, x) in enumerate(zip(order, r)):
+            f = x["macro_f1_3"]
+            ax.barh(y, f, height=0.62, color=IDLE if n == "Majority" else GOOD if f == best else GOOD2)
+            ax.text(f + 0.012, y, vn(f * 100), va="center", fontsize=9.5, fontweight="bold" if f == best else "normal")
+        ax.set(xlim=(0, 0.86), xticks=[], yticks=range(len(order)), yticklabels=[NAMES.get(n, n) for n in order])
+        ax.set_title(f"{ASPECT_VI[a]} ({r[0]['support']:,} câu có nhắc)".replace(",", "."))
+        ax.spines[["left", "bottom"]].set_visible(False)
+        ax.tick_params(length=0)
+    fig.suptitle("Khía cạnh nào khó chấm hơn (F1 trung bình, 3 mức)", x=0.01, ha="left", fontweight="bold", fontsize=13)
+    save(fig, "aspect_scores")
+
+
 if __name__ == "__main__":
     df = load_labeled()
     _, _, test = split_by_text(df)
@@ -396,6 +610,10 @@ if __name__ == "__main__":
     model_comparison(runs)
     confusion(runs, test)
     training_curves(runs)
+    aspect_scores(runs)
+    size_vs_score(runs)
+    keywords()
+    experiments(json.loads((REPORT_DIR / "distill.json").read_text(encoding="utf-8")))
     reliability(json.loads((REPORT_DIR / "errors.json").read_text(encoding="utf-8")))
     observatory = REPORT_DIR / "observatory.json"
     if observatory.exists():
@@ -406,4 +624,8 @@ if __name__ == "__main__":
         complaint_topics(obs)
         report_cards(obs)
         event_timeline(obs)
+        yearly_trends(obs)
+        topic_trends(obs)
+        review_volume(obs)
+        stars_check(obs)
     print("Đã vẽ:", *sorted(p.name for p in FIGURE_DIR.glob("*.png")))
