@@ -37,6 +37,7 @@ Số sao trên Google Play không cho biết người dùng đang nói về **b�
 5. [Kết quả mô hình](#kết-quả-mô-hình): [sai ở đâu](#mô-hình-sai-ở-đâu), [các thử nghiệm](#các-thử-nghiệm), [so với báo cáo đầu tiên](#vì-sao-điểm-thấp-hơn-báo-cáo-đầu-tiên)
 6. [Cài đặt](#cài-đặt) và [chạy lại từ đầu](#chạy-lại-từ-đầu)
 7. [Cấu trúc](#cấu-trúc), [hạn chế](#hạn-chế), [nhóm thực hiện](#nhóm-thực-hiện), [giấy phép](#giấy-phép)
+8. [Tham khảo](#tham-khảo)
 
 ## Bốn trang web
 
@@ -216,7 +217,7 @@ Toàn cảnh theo quý. Ô trắng là quý có dưới 20 bình luận:
 
 ## Cách hoạt động
 
-ViSoBERT là mô hình ngôn ngữ lớn, hiểu tốt tiếng Việt trên mạng xã hội nhưng nặng gần 400 MB nên không chạy được trên trang web. Vì vậy nó đóng vai **thầy**: học từ câu đã gán nhãn, chấm thật nhiều câu mới, rồi dạy lại cho một mô hình **trò** đủ nhẹ.
+ViSoBERT [[4]](#tham-khảo) là mô hình ngôn ngữ lớn, hiểu tốt tiếng Việt trên mạng xã hội nhưng nặng gần 400 MB nên không chạy được trên trang web. Vì vậy nó đóng vai **thầy**: học từ câu đã gán nhãn, chấm thật nhiều câu mới, rồi dạy lại cho một mô hình **trò** đủ nhẹ [[7]](#tham-khảo).
 
 ![Câu có nhãn dạy ViSoBERT. ViSoBERT chấm 623.000 bình luận mới và dạy mô hình trò chạy trên web. Các bình luận đã chấm được tổng hợp thành đài quan sát và học bạ](reports/figures/system-overview.png)
 
@@ -248,14 +249,14 @@ Bước chuẩn hóa giúp mô hình đọc được cách viết trên mạng:
 
 Những điểm đáng chú ý trong cách làm:
 
-- **Chia tập theo nội dung.** Mọi bình luận giống nhau sau chuẩn hóa nằm chung một tập, nên không câu nào vừa được học vừa được đem ra kiểm tra.
+- **Chia tập theo nội dung.** Mọi bình luận giống nhau sau chuẩn hóa nằm chung một tập, nên không câu nào vừa được học vừa được đem ra kiểm tra [[18]](#tham-khảo).
 - **Giữ lại chữ "hay".** Bản đầu coi "hay" là từ thừa và xóa nó, trong khi đây là từ khen phổ biến nhất, có trong 5.618 bình luận.
-- **Phát hiện đợt chê bằng thống kê.** Mỗi tháng được so với sáu tháng trước bằng kiểm định hai tỷ lệ, chỉ ghi nhận khi z > 4, tăng ít nhất 5 điểm phần trăm và gấp rưỡi.
+- **Phát hiện đợt chê bằng thống kê.** Mỗi tháng được so với sáu tháng trước bằng kiểm định hai tỷ lệ [[22]](#tham-khảo), chỉ ghi nhận khi z > 4, tăng ít nhất 5 điểm phần trăm và gấp rưỡi.
 - **Chủ đề được đo, không chỉ đoán.** Đọc 165 cặp câu và chủ đề chọn ngẫu nhiên, 89% được xếp đúng. Bộ luật đầu tiên chỉ đúng khoảng 78%.
 - **Python và web cho cùng kết quả.** Kiểm thử tự động đối chiếu điểm của hai phía trên 60 câu và chủ đề trên hơn 700 câu.
 - **Lời phê không do AI sinh văn bản viết.** Câu chữ được ghép theo mẫu từ điểm số và chủ đề, nên luôn khớp với số liệu.
 
-Chi tiết: [thẻ mô hình](reports/MODEL_CARD.md) và [thẻ dữ liệu](reports/DATA_CARD.md). Mọi biểu đồ và sơ đồ trong trang này được vẽ bằng seaborn và matplotlib trong [`notebooks/Truc_quan_hoa.ipynb`](notebooks/Truc_quan_hoa.ipynb).
+Chi tiết: [thẻ mô hình](reports/MODEL_CARD.md) và [thẻ dữ liệu](reports/DATA_CARD.md). Mọi biểu đồ và sơ đồ trong trang này được vẽ bằng seaborn [[40]](#tham-khảo) và matplotlib [[39]](#tham-khảo) trong [`notebooks/Truc_quan_hoa.ipynb`](notebooks/Truc_quan_hoa.ipynb).
 
 ## Dữ liệu
 
@@ -328,7 +329,7 @@ Các tệp trong `data/`:
 | Linear SVM | 67,7 (66,2–69,0) | 76,2 | 59,4 (58,1–60,7) | 86,8 |
 | *Luôn đoán lớp đông nhất* | 43,0 (42,0–44,1) | 72,2 | 47,5 (46,1–48,9) | 72,6 |
 
-<sub>"3 mức" gộp điểm thành tệ (1–2), bình thường (3) và tốt (4–5). F1 ở đây là trung bình F1 của ba nhóm, nên nhóm ít câu cũng quan trọng như nhóm nhiều câu. Trong ngoặc là khoảng tin cậy 95%, bootstrap theo nội dung bình luận.</sub>
+<sub>"3 mức" gộp điểm thành tệ (1–2), bình thường (3) và tốt (4–5). F1 ở đây là trung bình F1 của ba nhóm, nên nhóm ít câu cũng quan trọng như nhóm nhiều câu. Trong ngoặc là khoảng tin cậy 95%, bootstrap theo nội dung bình luận [[19]](#tham-khảo).</sub>
 
 ![So sánh các mô hình](reports/figures/model_comparison.png)
 
@@ -343,19 +344,19 @@ Chạy lại Logistic Regression ngay trong [notebook](notebooks/Truc_quan_hoa.i
 
 | Mô hình | Cách đọc câu | Tham số | Thời gian học |
 |---|---|--:|--:|
-| Bản chưng cất (chạy trên web) | Cụm từ và cụm chữ (TF-IDF), một lớp 24 nơron, học từ ViSoBERT | 480.474 | khoảng 3 phút |
-| ViSoBERT | Transformer cho tiếng Việt mạng xã hội, tinh chỉnh 3 vòng | 97.579.794 | khoảng 34 phút |
+| Bản chưng cất (chạy trên web) | Cụm từ và cụm chữ (TF-IDF [[14]](#tham-khảo)), một lớp 24 nơron, học từ ViSoBERT | 480.474 | khoảng 3 phút |
+| ViSoBERT | Transformer [[6]](#tham-khảo) cho tiếng Việt mạng xã hội, tinh chỉnh 3 vòng | 97.579.794 | khoảng 34 phút |
 | Logistic Regression | Cụm từ và cụm chữ (TF-IDF), mô hình tuyến tính | 360.000 | dưới 1 phút |
-| Bi-GRU | Mạng hồi quy hai chiều, học từ đầu | 595.218 | dưới 1 phút |
-| TextCNN | Mạng tích chập trên từ, học từ đầu | 561.426 | dưới 1 phút |
-| Bi-LSTM | Mạng hồi quy hai chiều, học từ đầu | 661.266 | dưới 1 phút |
-| Linear SVM | Cụm từ và cụm chữ (TF-IDF), máy vector hỗ trợ | 360.000 | dưới 1 phút |
+| Bi-GRU | Mạng hồi quy hai chiều [[11]](#tham-khảo), học từ đầu | 595.218 | dưới 1 phút |
+| TextCNN | Mạng tích chập trên từ [[12]](#tham-khảo), học từ đầu | 561.426 | dưới 1 phút |
+| Bi-LSTM | Mạng hồi quy hai chiều [[9]](#tham-khảo), học từ đầu | 661.266 | dưới 1 phút |
+| Linear SVM | Cụm từ và cụm chữ (TF-IDF), máy vector hỗ trợ [[13]](#tham-khảo) | 360.000 | dưới 1 phút |
 
 **Chi phí là khía cạnh khó nhất**, vì rất ít bình luận nhắc tới nó. Đây cũng là khía cạnh duy nhất mà ViSoBERT hơn mô hình nhỏ.
 
 <p align="center"><img src="reports/figures/aspect_scores.png" width="600" alt="F1 theo từng khía cạnh"></p>
 
-**Kiểm chứng độc lập bằng số sao.** Số sao không hề được dùng khi huấn luyện, nên có thể dùng để kiểm tra. Trên khoảng 325.000 bình luận mới, điểm của mô hình web phân biệt đánh giá 4–5 sao với 1–2 sao có AUC **0,938**, của ViSoBERT là **0,934** (1 là hoàn hảo, 0,5 là đoán mò). Hai biểu đồ dưới dùng điểm do ViSoBERT chấm.
+**Kiểm chứng độc lập bằng số sao.** Số sao không hề được dùng khi huấn luyện, nên có thể dùng để kiểm tra. Trên khoảng 325.000 bình luận mới, điểm của mô hình web phân biệt đánh giá 4–5 sao với 1–2 sao có AUC **0,938**, của ViSoBERT là **0,934** (1 là hoàn hảo, 0,5 là đoán mò) [[20]](#tham-khảo). Hai biểu đồ dưới dùng điểm do ViSoBERT chấm.
 
 ![Điểm mô hình chấm so với số sao thật](reports/figures/stars_check.png)
 
@@ -366,7 +367,7 @@ Chạy lại Logistic Regression ngay trong [notebook](notebooks/Truc_quan_hoa.i
 - **Khi sai thì thường sai ít.** 73% số lần sai chỉ lệch đúng một điểm. Chỉ 2,8% số điểm bị lật hẳn giữa tệ và tốt.
 - **Câu vừa khen vừa chê khó nhất.** Có "nhưng", "tuy" thì tỷ lệ đúng 3 mức giảm từ 82% xuống 70%.
 - **Gõ không dấu vẫn chấm được.** Trước khi học thêm câu bỏ dấu, độ chính xác 5 mức trên bản bỏ dấu của tập kiểm tra chỉ là 49,8%. Bây giờ là 63,6%, còn câu gốc là 64,3% (đo trước khi nén trọng số).
-- **Mức chắc chắn đáng tin.** Mô hình nói chắc bao nhiêu thì đúng gần bấy nhiêu, lệch trung bình 1,7 điểm phần trăm.
+- **Mức chắc chắn đáng tin.** Mô hình nói chắc bao nhiêu thì đúng gần bấy nhiêu, lệch trung bình 1,7 điểm phần trăm [[21]](#tham-khảo).
 
 Thử vài câu trong notebook:
 
@@ -415,7 +416,7 @@ Quá trình huấn luyện các mạng sâu. ViSoBERT chỉ cần ba vòng đã 
 
 ### Vì sao điểm thấp hơn báo cáo đầu tiên
 
-Bản đầu của đồ án báo cáo SVM đạt 64,5% và PhoBERT đạt 69,3%. Khi rà lại, dữ liệu đã được nhân bản **trước** khi chia tập, nên 79% câu kiểm tra nằm sẵn trong tập huấn luyện.
+Bản đầu của đồ án báo cáo SVM đạt 64,5% và PhoBERT [[25]](#tham-khảo) đạt 69,3%. Khi rà lại, dữ liệu đã được nhân bản **trước** khi chia tập, nên 79% câu kiểm tra nằm sẵn trong tập huấn luyện. Lỗi này gọi là rò rỉ dữ liệu [[18]](#tham-khảo).
 
 <p align="center"><img src="reports/figures/leakage.png" width="640" alt="Accuracy trước và sau khi sửa lỗi rò rỉ dữ liệu"></p>
 
@@ -539,9 +540,79 @@ Mã nguồn phát hành theo [giấy phép MIT](LICENSE): ai cũng được dùn
 
 ## Tham khảo
 
-- Nguyen và cộng sự (2023). *ViSoBERT: A Pre-Trained Language Model for Vietnamese Social Media Text Processing.* EMNLP 2023. [Mô hình](https://huggingface.co/uitnlp/visobert)
-- Nguyen, D. Q., & Nguyen, A. T. (2020). *PhoBERT: Pre-trained language models for Vietnamese.* Findings of EMNLP 2020.
-- Hinton, G., Vinyals, O., & Dean, J. (2015). *Distilling the Knowledge in a Neural Network.* arXiv:1503.02531.
-- Phông chữ [Lexend](https://www.lexend.com/) và [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand).
+Số trong ngoặc vuông ở các mục trên trỏ về danh sách này.
+
+### Bài toán và nghiên cứu liên quan
+
+| | Tài liệu | Dùng trong dự án |
+|--:|---|---|
+| [1] | Pontiki, M., Galanis, D., Pavlopoulos, J., Papageorgiou, H., Androutsopoulos, I., & Manandhar, S. (2014). SemEval-2014 Task 4: Aspect Based Sentiment Analysis. *Proceedings of the 8th International Workshop on Semantic Evaluation*, 27–35. [doi:10.3115/v1/S14-2004](https://doi.org/10.3115/v1/S14-2004) | Định nghĩa bài toán phân tích cảm xúc theo khía cạnh |
+| [2] | Liu, B. (2012). *Sentiment Analysis and Opinion Mining*. Synthesis Lectures on Human Language Technologies. [doi:10.2200/S00416ED1V01Y201204HLT016](https://doi.org/10.2200/S00416ED1V01Y201204HLT016) | Sách nền tảng về phân tích cảm xúc, để đọc thêm |
+| [3] | Phan, L. L., Pham, P. H., Nguyen, K. T.-T., Huynh, S. K., Nguyen, T. T., Nguyen, L. T., Huynh, T. V., & Nguyen, K. V. (2021). SA2SL: From Aspect-Based Sentiment Analysis to Social Listening System for Business Intelligence. *Lecture Notes in Computer Science*, 647–658. [doi:10.1007/978-3-030-82147-0_53](https://doi.org/10.1007/978-3-030-82147-0_53) | Cùng bài toán cho tiếng Việt: bộ UIT-ViSFD gồm 11.122 bình luận về điện thoại, để đọc thêm |
+
+### Mô hình và cách huấn luyện
+
+| | Tài liệu | Dùng trong dự án |
+|--:|---|---|
+| [4] | Nguyen, N., Phan, T., Nguyen, D.-V., & Nguyen, K. (2023). ViSoBERT: A Pre-Trained Language Model for Vietnamese Social Media Text Processing. *Proceedings of EMNLP 2023*, 5191–5207. [doi:10.18653/v1/2023.emnlp-main.315](https://doi.org/10.18653/v1/2023.emnlp-main.315). [Trọng số](https://huggingface.co/uitnlp/visobert) | Mô hình thầy, tinh chỉnh trong [`train_transformer.py`](scripts/train_transformer.py) |
+| [5] | Conneau, A., Khandelwal, K., Goyal, N., và cộng sự (2020). Unsupervised Cross-lingual Representation Learning at Scale. *Proceedings of ACL 2020*, 8440–8451. [doi:10.18653/v1/2020.acl-main.747](https://doi.org/10.18653/v1/2020.acl-main.747) | XLM-R, kiến trúc mà ViSoBERT dựa trên |
+| [6] | Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, L., & Polosukhin, I. (2017). Attention Is All You Need. *Advances in Neural Information Processing Systems 30*. [arXiv:1706.03762](https://arxiv.org/abs/1706.03762) | Kiến trúc Transformer của ViSoBERT và PhoBERT |
+| [7] | Hinton, G., Vinyals, O., & Dean, J. (2015). Distilling the Knowledge in a Neural Network. *NIPS 2014 Deep Learning Workshop*. [arXiv:1503.02531](https://arxiv.org/abs/1503.02531) | Chưng cất tri thức: mô hình trò học từ xác suất của thầy, trong [`distill.py`](scripts/distill.py) |
+| [8] | Caruana, R. (1997). Multitask Learning. *Machine Learning*, 28(1), 41–75. [doi:10.1023/A:1007379606734](https://doi.org/10.1023/A:1007379606734) | Học đa nhiệm: một bộ mã hóa chung, ba đầu ra, trong [`neural.py`](src/absa/neural.py) |
+| [9] | Hochreiter, S., & Schmidhuber, J. (1997). Long Short-Term Memory. *Neural Computation*, 9(8), 1735–1780. [doi:10.1162/neco.1997.9.8.1735](https://doi.org/10.1162/neco.1997.9.8.1735) | Mô hình Bi-LSTM |
+| [10] | Schuster, M., & Paliwal, K. K. (1997). Bidirectional recurrent neural networks. *IEEE Transactions on Signal Processing*, 45(11), 2673–2681. [doi:10.1109/78.650093](https://doi.org/10.1109/78.650093) | Đọc câu theo hai chiều trong Bi-LSTM và Bi-GRU |
+| [11] | Cho, K., van Merrienboer, B., Gulcehre, C., Bahdanau, D., Bougares, F., Schwenk, H., & Bengio, Y. (2014). Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation. *Proceedings of EMNLP 2014*, 1724–1734. [doi:10.3115/v1/D14-1179](https://doi.org/10.3115/v1/D14-1179) | Mô hình Bi-GRU |
+| [12] | Kim, Y. (2014). Convolutional Neural Networks for Sentence Classification. *Proceedings of EMNLP 2014*, 1746–1751. [doi:10.3115/v1/D14-1181](https://doi.org/10.3115/v1/D14-1181) | Mô hình TextCNN |
+| [13] | Cortes, C., & Vapnik, V. (1995). Support-vector networks. *Machine Learning*, 20(3), 273–297. [doi:10.1007/BF00994018](https://doi.org/10.1007/BF00994018) | Mô hình Linear SVM |
+| [14] | Spärck Jones, K. (1972). A statistical interpretation of term specificity and its application in retrieval. *Journal of Documentation*, 28(1), 11–21. [doi:10.1108/eb026526](https://doi.org/10.1108/eb026526) | Ý tưởng của IDF: từ càng hiếm càng nặng |
+| [15] | Manning, C. D., Raghavan, P., & Schütze, H. (2008). *Introduction to Information Retrieval*. Cambridge University Press. [doi:10.1017/CBO9780511809071](https://doi.org/10.1017/CBO9780511809071) | Công thức TF-IDF với log tần suất và chuẩn hóa độ dài, trong [`predict.py`](src/absa/predict.py) |
+| [16] | Loshchilov, I., & Hutter, F. (2019). Decoupled Weight Decay Regularization. *ICLR 2019*. [arXiv:1711.05101](https://arxiv.org/abs/1711.05101) | AdamW, thuật toán tối ưu cho các mạng nơron ở bản hiện tại |
+| [17] | Jacob, B., Kligys, S., Chen, B., Zhu, M., Tang, M., Howard, A., Adam, H., & Kalenichenko, D. (2018). Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference. *Proceedings of CVPR 2018*, 2704–2713. [doi:10.1109/CVPR.2018.00286](https://doi.org/10.1109/CVPR.2018.00286) | Lưu trọng số bằng số nguyên 8 bit để tệp nhẹ, trong [`export_web.py`](scripts/export_web.py) |
+
+### Đánh giá và công bố kết quả
+
+| | Tài liệu | Dùng trong dự án |
+|--:|---|---|
+| [18] | Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*, 6(4), 1–21. [doi:10.1145/2382577.2382579](https://doi.org/10.1145/2382577.2382579) | Rò rỉ dữ liệu và cách tránh, trong [`data.py`](src/absa/data.py) |
+| [19] | Efron, B. (1979). Bootstrap Methods: Another Look at the Jackknife. *The Annals of Statistics*, 7(1), 1–26. [doi:10.1214/aos/1176344552](https://doi.org/10.1214/aos/1176344552) | Khoảng tin cậy 95%, trong [`metrics.py`](src/absa/metrics.py) |
+| [20] | Hanley, J. A., & McNeil, B. J. (1982). The meaning and use of the area under a receiver operating characteristic (ROC) curve. *Radiology*, 143(1), 29–36. [doi:10.1148/radiology.143.1.7063747](https://doi.org/10.1148/radiology.143.1.7063747) | AUC khi so điểm mô hình với số sao |
+| [21] | Guo, C., Pleiss, G., Sun, Y., & Weinberger, K. Q. (2017). On Calibration of Modern Neural Networks. *ICML 2017*. [arXiv:1706.04599](https://arxiv.org/abs/1706.04599) | Đo mức chắc chắn của mô hình (ECE), trong [`analyze_errors.py`](scripts/analyze_errors.py) |
+| [22] | NIST/SEMATECH. *e-Handbook of Statistical Methods*, mục 7.3.3: How can we determine whether two processes produce the same proportion of defectives? [itl.nist.gov](https://www.itl.nist.gov/div898/handbook/prc/section3/prc33.htm) | Kiểm định hai tỷ lệ để tìm đợt chê, trong [`build_observatory.py`](scripts/build_observatory.py) |
+| [23] | Mitchell, M., Wu, S., Zaldivar, A., Barnes, P., Vasserman, L., Hutchinson, B., Spitzer, E., Raji, I. D., & Gebru, T. (2019). Model Cards for Model Reporting. *Proceedings of the Conference on Fairness, Accountability, and Transparency*, 220–229. [doi:10.1145/3287560.3287596](https://doi.org/10.1145/3287560.3287596) | Cách trình bày [thẻ mô hình](reports/MODEL_CARD.md) |
+| [24] | Gebru, T., Morgenstern, J., Vecchione, B., Vaughan, J. W., Wallach, H., Daumé III, H., & Crawford, K. (2021). Datasheets for datasets. *Communications of the ACM*, 64(12), 86–92. [doi:10.1145/3458723](https://doi.org/10.1145/3458723) | Cách trình bày [thẻ dữ liệu](reports/DATA_CARD.md) |
+
+### Bản báo cáo đầu, tháng 3/2026
+
+| | Tài liệu | Dùng trong dự án |
+|--:|---|---|
+| [25] | Nguyen, D. Q., & Nguyen, A. T. (2020). PhoBERT: Pre-trained language models for Vietnamese. *Findings of the Association for Computational Linguistics: EMNLP 2020*, 1037–1042. [doi:10.18653/v1/2020.findings-emnlp.92](https://doi.org/10.18653/v1/2020.findings-emnlp.92) | Mô hình PhoBERT |
+| [26] | Lai, S., Xu, L., Liu, K., & Zhao, J. (2015). Recurrent Convolutional Neural Networks for Text Classification. *Proceedings of the AAAI Conference on Artificial Intelligence*, 29(1). [doi:10.1609/aaai.v29i1.9513](https://doi.org/10.1609/aaai.v29i1.9513) | Mô hình TextRCNN |
+| [27] | Bojanowski, P., Grave, E., Joulin, A., & Mikolov, T. (2017). Enriching Word Vectors with Subword Information. *Transactions of the Association for Computational Linguistics*, 5, 135–146. [doi:10.1162/tacl_a_00051](https://doi.org/10.1162/tacl_a_00051) | Vector từ FastText cho hai mô hình LSTM |
+| [28] | Wei, J., & Zou, K. (2019). EDA: Easy Data Augmentation Techniques for Boosting Performance on Text Classification Tasks. *Proceedings of EMNLP-IJCNLP 2019*, 6381–6387. [doi:10.18653/v1/D19-1670](https://doi.org/10.18653/v1/D19-1670) | Tăng cường dữ liệu bằng từ đồng nghĩa, xóa từ, đảo từ. Bản hiện tại không dùng nữa |
+| [29] | Mỹ Y. (2025, 2 tháng 5). *Sentiment Analysis là gì? Tất tần tật về AI phân tích cảm xúc*. InterData. [interdata.vn](https://interdata.vn/blog/sentiment-analysis-la-gi/) | Tìm hiểu bài toán |
+| [30] | Nguyễn Minh Hải. (2025, 30 tháng 6). *Sentiment Analysis là gì? Giải mã cảm xúc khách hàng để tối ưu hóa chiến lược doanh nghiệp*. VNPT AI. [vnptai.io](https://vnptai.io/vi/blog/detail/sentiment-analysis) | Tìm hiểu bài toán |
+| [31] | FPT.AI. (2024, 24 tháng 11). *Text Preprocessing – Kỹ thuật tiền xử lý văn bản trong NLP*. [fpt.ai](https://fpt.ai/vi/bai-viet/text-preprocessing/) | Các bước tiền xử lý văn bản |
+| [32] | Evotek. (2025, 20 tháng 3). *Giải Mã Dữ Liệu: Kỹ Thuật Xử Lý Ngôn Ngữ Tiếng Việt (Vietnamese NLP)*. [tuyendung.evotek.vn](https://tuyendung.evotek.vn/giai-ma-du-lieu-ky-thuat-xu-ly-ngon-ngu-tieng-viet-vietnamese-nlp/) | Đặc điểm của tiếng Việt khi xử lý |
+
+### Thư viện
+
+| | Tài liệu | Dùng trong dự án |
+|--:|---|---|
+| [33] | Pedregosa, F., Varoquaux, G., Gramfort, A., và cộng sự (2011). Scikit-learn: Machine Learning in Python. *Journal of Machine Learning Research*, 12(85), 2825–2830. [jmlr.org](https://jmlr.org/papers/v12/pedregosa11a.html) | TF-IDF, Logistic Regression, SVM, các chỉ số |
+| [34] | Paszke, A., Gross, S., Massa, F., và cộng sự (2019). PyTorch: An Imperative Style, High-Performance Deep Learning Library. *Advances in Neural Information Processing Systems 32*. [arXiv:1912.01703](https://arxiv.org/abs/1912.01703) | Huấn luyện các mạng nơron |
+| [35] | Wolf, T., Debut, L., Sanh, V., và cộng sự (2020). Transformers: State-of-the-Art Natural Language Processing. *Proceedings of EMNLP 2020: System Demonstrations*, 38–45. [doi:10.18653/v1/2020.emnlp-demos.6](https://doi.org/10.18653/v1/2020.emnlp-demos.6) | Tải và tinh chỉnh ViSoBERT, PhoBERT |
+| [36] | Harris, C. R., Millman, K. J., van der Walt, S. J., và cộng sự (2020). Array programming with NumPy. *Nature*, 585, 357–362. [doi:10.1038/s41586-020-2649-2](https://doi.org/10.1038/s41586-020-2649-2) | Tính toán, chạy mô hình trò trong Python |
+| [37] | McKinney, W. (2010). Data Structures for Statistical Computing in Python. *Proceedings of the 9th Python in Science Conference*, 56–61. [doi:10.25080/Majora-92bf1922-00a](https://doi.org/10.25080/Majora-92bf1922-00a) | Đọc và tổng hợp dữ liệu |
+| [38] | Virtanen, P., Gommers, R., Oliphant, T. E., và cộng sự (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. *Nature Methods*, 17, 261–272. [doi:10.1038/s41592-019-0686-2](https://doi.org/10.1038/s41592-019-0686-2) | Tương quan hạng, ma trận thưa |
+| [39] | Hunter, J. D. (2007). Matplotlib: A 2D Graphics Environment. *Computing in Science & Engineering*, 9(3), 90–95. [doi:10.1109/MCSE.2007.55](https://doi.org/10.1109/MCSE.2007.55) | Biểu đồ và sơ đồ |
+| [40] | Waskom, M. L. (2021). seaborn: statistical data visualization. *Journal of Open Source Software*, 6(60), 3021. [doi:10.21105/joss.03021](https://doi.org/10.21105/joss.03021) | Biểu đồ |
+
+Công cụ khác: [google-play-scraper](https://github.com/JoMingyu/google-play-scraper) (thu thập bình luận), [Gemini API](https://ai.google.dev/gemini-api/docs) (hỗ trợ gán nhãn dữ liệu), [underthesea](https://github.com/undertheseanlp/underthesea) (tách từ ở bản đầu), [TensorFlow](https://www.tensorflow.org/) (mạng nơron ở bản đầu), [gensim](https://radimrehurek.com/gensim/) (FastText ở bản đầu), [word_cloud](https://github.com/amueller/word_cloud) (đám mây từ).
+
+### Nguồn dữ liệu và phông chữ
+
+**Bình luận.** Đánh giá tiếng Việt trên Google Play, đăng từ 01/2019 đến 12/2026, thu thập ngày 23/12/2026 với ngôn ngữ `vi`, quốc gia `vn`, từ trang của 20 app: [Duolingo](https://play.google.com/store/apps/details?id=com.duolingo), [Cake](https://play.google.com/store/apps/details?id=me.mycake), [ELSA Speak](https://play.google.com/store/apps/details?id=us.nobarriers.elsa), [Speak](https://play.google.com/store/apps/details?id=com.selabs.speak), [The Coach](https://play.google.com/store/apps/details?id=com.stepup.tofuapp), [MochiVocab](https://play.google.com/store/apps/details?id=com.mochimochi.android.en), [Simpler](https://play.google.com/store/apps/details?id=ru.zengalt.simpler), [EWA](https://play.google.com/store/apps/details?id=com.ewa.ewaapp), [HelloChinese](https://play.google.com/store/apps/details?id=com.hellochinese), [SuperChinese](https://play.google.com/store/apps/details?id=com.superchinese), [HeyJapan](https://play.google.com/store/apps/details?id=com.eup.heyjapan), [Mazii](https://play.google.com/store/apps/details?id=com.mazii.dictionary), [Memrise](https://play.google.com/store/apps/details?id=com.memrise.android.memrisecompanion), [LingoDeer](https://play.google.com/store/apps/details?id=com.lingodeer), [Busuu](https://play.google.com/store/apps/details?id=com.busuu.android.enc), [Mondly](https://play.google.com/store/apps/details?id=com.atistudios.mondly.languages), [Quizlet](https://play.google.com/store/apps/details?id=com.quizlet.quizletandroid), [HelloTalk](https://play.google.com/store/apps/details?id=com.hellotalk), [Monkey Junior](https://play.google.com/store/apps/details?id=com.earlystart.android.monkeyjunior), [Babilala](https://play.google.com/store/apps/details?id=com.edupia.babilala). Bộ đã gán nhãn thu thập đầu năm 2026 từ 5 app trong số này: ELSA Speak, Duolingo, LingoDeer, Cake và Memrise.
+
+**Phông chữ trên web.** [Lexend](https://github.com/googlefonts/lexend) của The Lexend Project Authors (2019) và [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand) của Patrick Wagesreiter (2010–2012), đều theo giấy phép SIL Open Font License 1.1.
 
 Dự án phục vụ học tập, không liên kết với các ứng dụng được nhắc tới. Nội dung bình luận thuộc về người dùng đã đăng trên Google Play.
