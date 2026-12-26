@@ -97,7 +97,3 @@ Mã nguồn theo giấy phép MIT. Riêng trọng số được học từ ViSoB
 - Nhầm với câu đùa, lời khen nói ngược ("không có app này chắc rớt") và câu không liên quan tới app.
 - Ít gặp lời khen về chi phí khi học (237 mẫu), nên phần này kém tin cậy nhất.
 - Phần ứng dụng: khi bình luận không nhắc tới, mô hình vẫn chấm điểm trong khoảng 7 trên 10 trường hợp. F1 phát hiện của phần này nhìn cao chủ yếu vì đa số bình luận có nhắc tới ứng dụng.
-
-## Tham khảo
-
-Tài liệu về mô hình, cách huấn luyện và cách đánh giá nằm trong mục [Tham khảo](../README.md#tham-khảo) của README.
