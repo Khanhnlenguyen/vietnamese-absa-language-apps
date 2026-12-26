@@ -117,9 +117,11 @@ Labels are the ceiling here: identical reviews received the same label only 72% 
 
 ## How it works
 
-<p align="center"><img src="reports/figures/system-overview.en.png" width="560" alt="Labelled reviews train ViSoBERT, which scores new reviews. Its scores teach a small web model and feed the observatory"></p>
+![Labelled reviews teach ViSoBERT. ViSoBERT scores new reviews and teaches a small web model. The scored reviews are aggregated into the observatory and report cards](reports/figures/system-overview.en.png)
 
-Every chart and diagram is drawn in [`notebooks/Truc_quan_hoa.ipynb`](notebooks/Truc_quan_hoa.ipynb) with seaborn, matplotlib and Graphviz.
+<sub>The small pictures are drawn from the real data: label distribution, reviews per quarter and the two most common complaints.</sub>
+
+Every chart and diagram is drawn in [`notebooks/Truc_quan_hoa.ipynb`](notebooks/Truc_quan_hoa.ipynb) with seaborn and matplotlib.
 
 1. Reviews are normalised (slang, emoji, stretched letters) and split so that identical texts stay in one set.
 2. ViSoBERT learns three aspects jointly, each with six classes: not mentioned, or a score from 1 to 5.

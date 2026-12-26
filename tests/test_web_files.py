@@ -94,7 +94,7 @@ def test_figures_come_from_the_notebook():
     assert all(c["execution_count"] for c in code)
     assert not [o for c in code for o in c["outputs"] if o["output_type"] == "error"]
     source = "\n".join("".join(c["source"]) for c in code)
-    drawn = set(re.findall(r'\b(?:luu|so_do)\("([\w.-]+)"', source))
+    drawn = set(re.findall(r'\bluu\("([\w.-]+)"', source))
     used = {name for f in ("README.md", "README.en.md") for name in re.findall(r"reports/figures/([\w.-]+)\.png", (ROOT / f).read_text(encoding="utf-8"))}
     assert used <= drawn
     assert drawn == {p.stem for p in (ROOT / "reports/figures").glob("*.png")}

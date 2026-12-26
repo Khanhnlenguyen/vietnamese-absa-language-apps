@@ -218,7 +218,9 @@ Toàn cảnh theo quý. Ô trắng là quý có dưới 20 bình luận:
 
 ViSoBERT là mô hình ngôn ngữ lớn, hiểu tốt tiếng Việt trên mạng xã hội nhưng nặng gần 400 MB nên không chạy được trên trang web. Vì vậy nó đóng vai **thầy**: học từ câu đã gán nhãn, chấm thật nhiều câu mới, rồi dạy lại cho một mô hình **trò** đủ nhẹ.
 
-<p align="center"><img src="reports/figures/system-overview.png" width="560" alt="Bình luận đã gán nhãn dùng để huấn luyện ViSoBERT. ViSoBERT chấm 623.000 bình luận mới, kết quả dùng để dạy mô hình nhỏ chạy trên web và để tổng hợp thành đài quan sát"></p>
+![Câu có nhãn dạy ViSoBERT. ViSoBERT chấm 623.000 bình luận mới và dạy mô hình trò chạy trên web. Các bình luận đã chấm được tổng hợp thành đài quan sát và học bạ](reports/figures/system-overview.png)
+
+<sub>Số trên mũi tên ứng với năm chặng trong bảng dưới. Hình nhỏ trong ô vẽ từ dữ liệu thật: phân bố nhãn, số bình luận theo quý, hai chủ đề bị chê nhiều nhất.</sub>
 
 | Chặng | Đầu vào | Đầu ra | Thời gian đã chạy |
 |---|---|---|--:|
@@ -230,7 +232,9 @@ ViSoBERT là mô hình ngôn ngữ lớn, hiểu tốt tiếng Việt trên mạ
 
 Khi bạn gõ một câu, mô hình trò xử lý như sau:
 
-<p align="center"><img src="reports/figures/review-scorer-pipeline.png" width="560" alt="Một bình luận đi qua các bước: chuẩn hóa, TF-IDF, lớp ẩn 24 nơron, softmax, ra điểm cho bài học, ứng dụng và chi phí"></p>
+![Một bình luận đi qua bốn bước: chuẩn hóa, TF-IDF, lớp ẩn 24 nơron và softmax](reports/figures/review-scorer-pipeline.png)
+
+<sub>Giá trị thật bên trong mô hình khi đọc câu "Bài học hay nhưng gói pro đắt quá, ko đáng tiền". Hình TF-IDF chỉ vẽ 8 cụm từ có trọng số lớn nhất. Khung cam là điểm được chọn: Bài học 4, Chi phí 2, còn Ứng dụng không được nhắc tới.</sub>
 
 Bước chuẩn hóa giúp mô hình đọc được cách viết trên mạng:
 
@@ -251,7 +255,7 @@ Những điểm đáng chú ý trong cách làm:
 - **Python và web cho cùng kết quả.** Kiểm thử tự động đối chiếu điểm của hai phía trên 60 câu và chủ đề trên hơn 700 câu.
 - **Lời phê không do AI sinh văn bản viết.** Câu chữ được ghép theo mẫu từ điểm số và chủ đề, nên luôn khớp với số liệu.
 
-Chi tiết: [thẻ mô hình](reports/MODEL_CARD.md) và [thẻ dữ liệu](reports/DATA_CARD.md). Mọi biểu đồ và sơ đồ trong trang này được vẽ bằng seaborn, matplotlib và Graphviz trong [`notebooks/Truc_quan_hoa.ipynb`](notebooks/Truc_quan_hoa.ipynb).
+Chi tiết: [thẻ mô hình](reports/MODEL_CARD.md) và [thẻ dữ liệu](reports/DATA_CARD.md). Mọi biểu đồ và sơ đồ trong trang này được vẽ bằng seaborn và matplotlib trong [`notebooks/Truc_quan_hoa.ipynb`](notebooks/Truc_quan_hoa.ipynb).
 
 ## Dữ liệu
 
@@ -464,7 +468,7 @@ python scripts/analyze_errors.py
 python scripts/export_web.py
 python scripts/build_quiz.py                                   # bộ câu đố đoán số sao
 
-# 4. Vẽ lại mọi hình trong README (cần cài Graphviz), hoặc mở notebook rồi bấm Run All
+# 4. Vẽ lại mọi hình trong README, hoặc mở notebook rồi bấm Run All
 jupyter nbconvert --to notebook --execute --inplace notebooks/Truc_quan_hoa.ipynb
 
 pytest                                                         # cần thêm Node.js để đối chiếu với web
